@@ -14,10 +14,14 @@ MIA is a fork of the MIT-licensed JARVIS desktop assistant (original: RustamovAk
   - Opzioni nel file di configurazione: `semantic_memory_enabled` (true/false), `embeddings_base_url`, `embeddings_model`.
 - **Voce**: nuovo provider **Edge TTS** (`providers/tts_edge.py`), voci italiane naturali (Elsa, Isabella, Diego), gratuito ma online. **Piper** resta l'opzione locale e privata. Si sceglie dal pannello "AI mode" → voce. Nota: questi motori si usano con i motori a pipeline (per esempio LM Studio). Con Gemini Live la voce è quella di Gemini.
 
-## Fase 3 — da fare
-- Domotica: Home Assistant (REST/WebSocket) con conferma per le azioni sensibili.
-- Skill: MIA scrive nuove skill (plugin) in una cartella isolata, le testa e le attiva solo dopo approvazione.
-- Apprendimento: preferenze e correzioni salvate in memoria; nessun riaddestramento dei pesi del modello.
+## Fase 3 — in corso
+- **Domotica — fatta**: plugin `homeassistant_control` (`plugins/homeassistant_control.py`).
+  - Impostazioni (pannello plugin → HOME ASSISTANT): indirizzo (es. `http://homeassistant.local:8123`) e token di accesso a lunga durata (Home Assistant → profilo → Sicurezza → Token di accesso a lunga durata). Poi premi CONNECT & TEST.
+  - Comandi: accendi/spegni, luminosità, colore, tapparelle, termostato, scene, script, serrature, stato di qualsiasi dispositivo, elenco dispositivi. I dispositivi si trovano dal nome detto a voce.
+  - Sicurezza: il token è cifrato (DPAPI su Windows, AES altrove); serrature, allarmi e portoni/garage chiedono una conferma a schermo che il modello non può premere (si può disattivare nelle impostazioni).
+  - Nota: il vecchio plugin `home_assistant` in realtà controlla luci Tuya, nonostante il nome; è rimasto invariato.
+- **Skill scritte da MIA — da fare**: MIA scrive nuove skill (plugin) in una cartella isolata, le testa e le attiva solo dopo approvazione.
+- **Apprendimento — da fare**: preferenze e correzioni salvate in memoria; nessun riaddestramento dei pesi del modello.
 
 ## Fase 4 — da fare
 - Riconoscimento facciale: il plugin `face_activation` usa già SFace/YuNet; estenderlo a saluto personalizzato e profili utente.
