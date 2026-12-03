@@ -1,6 +1,6 @@
 """Curated, user-configurable MCP server templates.
 
-Templates are launch recipes only. JARVIS never installs packages silently;
+Templates are launch recipes only. MIA never installs packages silently;
 connecting a template starts the configured executable and may download packages
 through the selected package manager, so the user must review the command.
 """

@@ -6,7 +6,7 @@ Finish the Connected Apps subsystem without scope drift: stabilize existing MCP 
 
 ## Definition of Done
 
-- Core JARVIS works when MCP SDK and native provider dependencies are unavailable.
+- Core MIA works when MCP SDK and native provider dependencies are unavailable.
 - A failure in one optional native adapter cannot disable another adapter or MCP.
 - MCP STDIO, HTTP/Streamable HTTP, and SSE lifecycle behavior is covered by tests.
 - OAuth callback, PKCE, metadata discovery, token storage, refresh, and failure paths are tested.
@@ -138,7 +138,7 @@ Only after Stages 1–6 are complete:
 
 ## Scope Guard
 
-During Stages 1–6, do not add unrelated JARVIS features, redesign other settings pages, refactor unrelated subsystems, or introduce new providers. If a finding is outside Connected Apps, record it separately and continue with the current stage.
+During Stages 1–6, do not add unrelated MIA features, redesign other settings pages, refactor unrelated subsystems, or introduce new providers. If a finding is outside Connected Apps, record it separately and continue with the current stage.
 
 
 ## Current implementation note

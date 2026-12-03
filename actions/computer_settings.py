@@ -1077,7 +1077,7 @@ _IRREVERSIBLE = {
     # cannot be asked to turn it back on.
     "toggle_wifi": (
         "Switch WiFi off or on",
-        "If this switches WiFi off, JARVIS loses its connection and "
+        "If this switches WiFi off, MIA loses its connection and "
         "cannot switch it back on by voice.",
     ),
 }
@@ -1472,7 +1472,7 @@ TOOL = {
         "output back on, and action='volume_set' with value 0-100 to set the level. "
         "Mute and unmute are explicit, separate states, not toggles. "
         "Never use the undo tool as a substitute for unmute. "
-        "Do not confuse speaker output mute with JARVIS microphone-input mute. "
+        "Do not confuse speaker output mute with MIA microphone-input mute. "
         "restart, shutdown and toggle_wifi require the user's on-screen confirmation."
     ),
     # Used in place of `description` only when a small model is on a tool

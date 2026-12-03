@@ -57,7 +57,7 @@ class GitHubAdapter(NativeAppAdapter):
             "Authorization": f"Bearer {self._token(connection_id)}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "JARVIS-Connected-Apps",
+            "User-Agent": "MIA-Connected-Apps",
             **({"Content-Type":"application/json"} if data is not None else {}),
         })
         try:

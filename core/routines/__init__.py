@@ -1,4 +1,4 @@
-"""Reusable scheduling primitives for JARVIS routines."""
+"""Reusable scheduling primitives for MIA routines."""
 
 from core.routines.rules import next_fire, rule_from_args, describe_rule
 

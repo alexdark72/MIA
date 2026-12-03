@@ -91,7 +91,7 @@ def fetch_latest_release(timeout: float = 12.0) -> ReleaseInfo:
         LATEST_RELEASE_API,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": "JARVIS-Updater",
+            "User-Agent": "MIA-Updater",
         },
         timeout=timeout,
         follow_redirects=False,
@@ -193,7 +193,7 @@ class UpdateService:
     def download_update(self, progress: Callable[[int], None] | None = None):
         if not self.install_supported:
             raise RuntimeError(
-                "Update installation is available only in an installed JARVIS copy."
+                "Update installation is available only in an installed MIA copy."
             )
         if self._pending_info is None:
             raise RuntimeError("Check for updates before starting a download.")
@@ -207,7 +207,7 @@ class UpdateService:
     def apply_and_restart(self):
         if not self.install_supported:
             raise RuntimeError(
-                "Update installation is available only in an installed JARVIS copy."
+                "Update installation is available only in an installed MIA copy."
             )
         if self._pending_info is None:
             raise RuntimeError("Check for updates and download the package first.")

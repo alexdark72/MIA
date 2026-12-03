@@ -48,8 +48,8 @@ def is_configured() -> bool:
 
 
 def get_assistant_name() -> str:
-    """Return the configured assistant name, or 'JARVIS' if not set."""
-    return load_api_keys().get("assistant_name", "JARVIS") or "JARVIS"
+    """Return the configured assistant name, or 'MIA' if not set."""
+    return load_api_keys().get("assistant_name", "MIA") or "MIA"
 
 
 def get_user_name() -> str:
@@ -289,7 +289,7 @@ def save_active_project_file(path: str) -> None:
 def save_assistant_config(assistant_name: str, user_name: str) -> None:
     """Persist assistant name and user name to config."""
     _patch_config(
-        assistant_name=assistant_name.strip() or "JARVIS",
+        assistant_name=assistant_name.strip() or "MIA",
         user_name=user_name.strip(),
     )
 
@@ -356,7 +356,7 @@ def save_typed_language_detection_enabled(enabled: bool) -> None:
 
 
 def get_wake_word_enabled() -> bool:
-    """Whether local wake-word gating is on (assistant sleeps until 'Hey Jarvis')."""
+    """Whether local wake-word gating is on (assistant sleeps until 'MIA')."""
     return load_api_keys().get("wake_word_enabled", False)
 
 
@@ -373,18 +373,18 @@ def save_push_to_talk_enabled(enabled: bool) -> None:
     _save_flag("push_to_talk_enabled", enabled)
 
 
-HUD_STYLES = ("core", "orbital")
+HUD_STYLES = ("mia", "core", "orbital")
 
 
 def get_hud_style() -> str:
     """Which non-face centrepiece the HUD draws."""
-    v = str(load_api_keys().get("hud_style", "core")).strip().lower()
-    return v if v in HUD_STYLES else "core"
+    v = str(load_api_keys().get("hud_style", "mia")).strip().lower()
+    return v if v in HUD_STYLES else "mia"
 
 
 def save_hud_style(style: str) -> None:
     s = str(style or "").strip().lower()
-    _save_flag("hud_style", s if s in HUD_STYLES else "core")
+    _save_flag("hud_style", s if s in HUD_STYLES else "mia")
 
 
 # ── Live-session tuning ──────────────────────────────────────────────────────

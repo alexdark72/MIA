@@ -1,7 +1,7 @@
 """
 The clap launcher's greeting as sound, ready before it is needed.
 
-When JARVIS is started by a clap, the welcome line is meant to be heard
+When MIA is started by a clap, the welcome line is meant to be heard
 over the opening animation, not seconds later when the conversation engine is
 up. So the line is synthesised ahead of time with the voice the pipeline uses,
 kept on disk, and played straight from there.
@@ -101,7 +101,7 @@ def warm_device() -> None:
 
 
 def play(pcm: bytes) -> bool:
-    """Play it on the speakers JARVIS is set to use. Blocking. False if the
+    """Play it on the speakers MIA is set to use. Blocking. False if the
     sound could not be played — the caller then lets the conversation say it.
     If warm_device() has not finished, the system default is used rather than
     waiting for it."""

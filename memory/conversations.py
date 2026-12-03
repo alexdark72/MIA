@@ -154,7 +154,7 @@ def search(query: str="", date_from=None, date_to=None, limit: int=6) -> str:
 def _format(day: date, row: dict) -> str:
     parts=[]
     if row.get("user"): parts.append("User: "+_clip(row["user"]))
-    if row.get("assistant"): parts.append("JARVIS: "+_clip(row["assistant"]))
+    if row.get("assistant"): parts.append("MIA: "+_clip(row["assistant"]))
     return f"{day} {row.get('time','')} — "+" / ".join(parts)
 
 def _cut(text: str) -> str:

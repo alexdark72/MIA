@@ -1,5 +1,5 @@
 """
-plugins/github_sentinel.py — GitHub & Local Git Repository Sentinel for JARVIS.
+plugins/github_sentinel.py — GitHub & Local Git Repository Sentinel for MIA.
 
 Inspects GitHub repositories, issues, pull requests, user profiles, and local git status.
 Works with public GitHub data without any key, and supports Personal Access Tokens for private repos.
@@ -24,7 +24,7 @@ PLUGIN = {
     "setup": [
         "Works out of the box for public GitHub data.",
         "Add a GitHub token in Plugin Settings to access private repositories.",
-        "Say: 'Jarvis, check my GitHub profile', 'show issues for owner/repo', 'what is the git status of my project?'.",
+        "Say: 'Mia, check my GitHub profile', 'show issues for owner/repo', 'what is the git status of my project?'.",
     ],
     "description": (
         "GitHub and Git repository assistant. "
@@ -123,7 +123,7 @@ def _fetch_github_json(endpoint: str) -> tuple[int, any]:
     """Execute authenticated or anonymous request to GitHub API."""
     url = endpoint if endpoint.startswith("http") else f"{_API_BASE}{endpoint}"
     req = urllib.request.Request(url)
-    req.add_header("User-Agent", "JARVIS-Assistant-Sentinel/1.0")
+    req.add_header("User-Agent", "MIA-Assistant-Sentinel/1.0")
     req.add_header("Accept", "application/vnd.github.v3+json")
 
     token = _get_token()

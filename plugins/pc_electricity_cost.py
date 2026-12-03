@@ -1,5 +1,5 @@
 """
-plugins/pc_electricity_cost.py — Live Hardware Power & Electricity Cost Tracker for JARVIS.
+plugins/pc_electricity_cost.py — Live Hardware Power & Electricity Cost Tracker for MIA.
 
 Calculates real-time PC power consumption (CPU, GPU, and system wall draw),
 computes exact running costs per hour, day, and month based on local electricity tariffs,
@@ -44,7 +44,7 @@ PLUGIN = {
     "summary": "Real-time PC power consumption (watts), component load, and electricity bill calculator.",
     "setup": [
         "Zero configuration required. Custom tariffs can be configured in Plugin Settings.",
-        "Say: 'Jarvis, how much electricity is this PC using?', 'what is my PC power cost?', 'show power cost panel', 'check PC wattage'.",
+        "Say: 'Mia, how much electricity is this PC using?', 'what is my PC power cost?', 'show power cost panel', 'check PC wattage'.",
     ],
     "description": (
         "Real-time PC electrical power consumption (wattage), component draw, and electricity cost calculator. "

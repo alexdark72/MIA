@@ -8,7 +8,7 @@ Configure providers in **SETUP -> ENGINE & PROVIDERS**, then press **SAVE & APPL
 
 1. Install and start a model server separately: Ollama, LM Studio, llama.cpp server, vLLM, or Jan.
 2. Download a model in that app and enable its API server.
-3. In JARVIS, select **MY OWN SETUP**, then the matching LLM entry.
+3. In MIA, select **MY OWN SETUP**, then the matching LLM entry.
 4. Check the Base URL and enter the model ID. Presets: Ollama `http://127.0.0.1:11434/v1`, LM Studio `http://127.0.0.1:1234/v1`, llama.cpp `:8080/v1`, vLLM `:8000/v1`, Jan `:1337/v1`.
 5. Use TEST if available, then press **SAVE & APPLY**.
 

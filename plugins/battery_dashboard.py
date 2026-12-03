@@ -1,4 +1,4 @@
-"""A visual, live battery dashboard for the JARVIS HUD."""
+"""A visual, live battery dashboard for the MIA HUD."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ except ImportError:
 PLUGIN = {
     "name": "battery_dashboard",
     "description": (
-        "Open a live battery dashboard in the JARVIS HUD. "
+        "Open a live battery dashboard in the MIA HUD. "
         "Use this when the user asks to see, show, open or visualize "
         "battery level, charge, remaining time, power status, "
         "laptop battery or charging status."
@@ -445,7 +445,7 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
         return "Battery dashboard action must be open, close, or status."
 
     if player is None:
-        return "The battery dashboard needs the JARVIS HUD to be running."
+        return "The battery dashboard needs the MIA HUD to be running."
 
     compact_state = getattr(
         player, "is_compact_mode", getattr(player, "is_mini", False)
@@ -454,7 +454,7 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
     if is_compact:
         return (
             "Battery dashboard is unavailable in Mini Orb or Top Dock mode. "
-            "Expand JARVIS with F9 or the FULL button first."
+            "Expand MIA with F9 or the FULL button first."
         )
 
     try:

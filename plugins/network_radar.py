@@ -10,7 +10,7 @@ live radar on the HUD.
                                             and ping while the line is busy
     "that new one is my TV"               → the device is named and trusted
     "warn me if someone joins my network" → guard: a quiet check every few minutes,
-                                            and JARVIS says when a stranger joins
+                                            and MIA says when a stranger joins
     "close it"                            → the HUD goes back
 
 THE RADAR IS LIVE (_network_radar_core.py)
@@ -103,14 +103,14 @@ def _log(player, text: str) -> None:
         pass
     if player:
         try:
-            player.write_log(f"JARVIS: {text}")
+            player.write_log(f"MIA: {text}")
         except Exception:
             pass
 
 
 _NEEDS_LIVE_PANELS = (
     "Network Radar needs the Live Panels plugin, which is not installed. Download Live Panels "
-    "from the Academy, put _live_panels_core.py into the plugins folder and restart JARVIS."
+    "from the Academy, put _live_panels_core.py into the plugins folder and restart MIA."
 )
 
 

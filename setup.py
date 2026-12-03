@@ -1,4 +1,4 @@
-"""Install JARVIS Python dependencies and browser runtimes."""
+"""Install MIA Python dependencies and browser runtimes."""
 
 import platform
 import subprocess
@@ -103,7 +103,7 @@ def _check_python() -> None:
         return
     if v < MIN_PY:
         print(
-            f"\nERROR: Python {v[0]}.{v[1]} detected. JARVIS needs at "
+            f"\nERROR: Python {v[0]}.{v[1]} detected. MIA needs at "
             f"least Python {MIN_PY[0]}.{MIN_PY[1]}."
         )
         print("   Install a supported version and run setup with it, e.g.:")
@@ -115,7 +115,7 @@ def _check_python() -> None:
 def main() -> None:
     os_name = _platform_name()
     print(
-        f"JARVIS setup - detected OS: {os_name}, "
+        f"MIA setup - detected OS: {os_name}, "
         f"Python {sys.version_info[0]}.{sys.version_info[1]}"
     )
     _check_python()
@@ -178,7 +178,7 @@ def main() -> None:
     print("\nSetup complete.")
     print("   1) Launch it:  python main.py")
     print("   2) Paste your free Gemini API key when the setup screen appears.")
-    print("   3) (Optional) Enable 'Hey Jarvis' from Setup > Wake Word.")
+    print("   3) (Optional) Enable 'MIA' from Setup > Wake Word.")
 
 
 if __name__ == "__main__":

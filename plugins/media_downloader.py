@@ -1,5 +1,5 @@
 """
-JARVIS plugin — 1-Click Video & Reel Downloader (media_downloader.py).
+MIA plugin — 1-Click Video & Reel Downloader (media_downloader.py).
 
 Downloads high-quality video (MP4) from YouTube, Instagram Reels, TikTok, Twitter/X,
 Facebook, Reddit, and other supported video sites into the user's Videos folder.
@@ -124,7 +124,7 @@ def run(parameters: dict[str, Any], player=None) -> str:
     if not url:
         return "Please provide a video link or copy a link to your clipboard first."
 
-    # Launch download in background thread so JARVIS UI stays responsive
+    # Launch download in background thread so MIA UI stays responsive
     t = threading.Thread(target=_download_task, args=(url, quality, _VIDEOS_DIR, player), daemon=True)
     t.start()
 

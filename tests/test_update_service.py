@@ -21,7 +21,7 @@ def release(tag="v1.2.3", **overrides):
         "draft": False,
         "prerelease": False,
         "published_at": "2026-11-12T12:00:00Z",
-        "name": "JARVIS release",
+        "name": "MIA release",
         "body": "Release notes",
         "assets": [{"name": "setup.exe", "size": 100}],
         "html_url": "https://attacker.invalid/",

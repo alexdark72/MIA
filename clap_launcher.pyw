@@ -1,38 +1,38 @@
 """
-JARVIS Clap Launcher — waits in the background and starts JARVIS on a double clap.
+MIA Clap Launcher — waits in the background and starts MIA on a double clap.
 
-This is NOT JARVIS. It is a small program of its own: an icon in the system
+This is NOT MIA. It is a small program of its own: an icon in the system
 tray (notification area / menu bar), the microphone and core/clap.py. When it
 hears the pattern it starts main.py, which greets with the welcome line, and
 then gets out of the way.
 
 WHAT IT DOES WITH THE MICROPHONE
-    Listens while JARVIS is closed, in 16 ms pieces that are analysed for the
+    Listens while MIA is closed, in 16 ms pieces that are analysed for the
     shape of a clap and dropped. Nothing is recorded, stored or sent anywhere.
-    The microphone is released the moment JARVIS runs (started from here or any
+    The microphone is released the moment MIA runs (started from here or any
     other way) and taken back when it closes — two programs on one microphone
     is how a voice assistant starts mishearing. "Pause listening" releases it
     on demand; the tray icon dims while it is not listening.
 
 ALWAYS VISIBLE, ALWAYS STOPPABLE
     The tray menu's first line says what it is doing right now. It can be
-    stopped from that menu (Quit), from JARVIS (SETUP -> CLAP LAUNCHER), and
+    stopped from that menu (Quit), from MIA (SETUP -> CLAP LAUNCHER), and
     opening the shortcut again while it runs says it is already listening
     instead of starting a second copy.
 
-NO SECOND JARVIS PROCESS
+NO SECOND MIA PROCESS
     The launcher starts the normal application on a clap. A standby process was
     removed because main.py had no standby lifecycle protocol and it could open
     a second live session or contend for the microphone.
 
 RUN IT
-    Start it from JARVIS Setup -> Double-clap activation, or:
+    Start it from MIA Setup -> Double-clap activation, or:
     python clap_launcher.pyw (pythonw on Windows, no console window).
     "Start when I log in" keeps the listener in the system tray.
 
 LOGS
     logs/clap_launcher.log  — what it heard and did (the detector's decisions too)
-    logs/jarvis.log         — everything JARVIS printed when started from here
+    logs/jarvis.log         — everything MIA printed when started from here
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ from core.runtime_paths import PATHS
 LOG_DIR = PATHS.logs_dir
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 _LOG = LOG_DIR / "clap_launcher.log"
-_REARM_S = 8.0          # after JARVIS closes, this long before listening again:
+_REARM_S = 8.0          # after MIA closes, this long before listening again:
                         # talking while closing it must not start it straight back
 _APP_ID = "JARVIS_ClapLauncher"
 
@@ -105,8 +105,8 @@ def _no_window() -> dict:
 
 
 def jarvis_running(exclude=()) -> bool:
-    """Is a JARVIS from THIS folder running, however it was started? `exclude`:
-    pids that do not count. The launcher no longer creates a second standby JARVIS."""
+    """Is a MIA from THIS folder running, however it was started? `exclude`:
+    pids that do not count. The launcher no longer creates a second standby MIA."""
     import psutil
     main = os.path.normcase(str(ROOT / "main.py"))
     jarvis_exe = os.path.normcase(str(ROOT / "JARVIS.exe"))
@@ -199,7 +199,7 @@ class Autostart:
         if on:
             cls._desktop.parent.mkdir(parents=True, exist_ok=True)
             cls._desktop.write_text(
-                "[Desktop Entry]\nType=Application\nName=JARVIS Clap Launcher\n"
+                "[Desktop Entry]\nType=Application\nName=MIA Clap Launcher\n"
                 f'Exec="{python_exe()}" "{script}"\nPath={ROOT}\n'
                 "X-GNOME-Autostart-enabled=true\nTerminal=false\n", encoding="utf-8")
         elif cls._desktop.exists():
@@ -226,7 +226,7 @@ def main() -> int:
 
         settings = get_clap_launcher()
         detector = ClapDetector(claps=settings["claps"])
-        print(f"JARVIS Clap Launcher smoke test passed (claps={settings['claps']}).")
+        print(f"MIA Clap Launcher smoke test passed (claps={settings['claps']}).")
         return 0
 
     from PyQt6.QtCore import QObject, QTimer, QLockFile, pyqtSignal
@@ -238,7 +238,7 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
-    app.setApplicationName("JARVIS Clap Launcher")
+    app.setApplicationName("MIA Clap Launcher")
 
     # QLockFile provides a real singleton guarantee. A socket alone is not
     # enough: a slow/unresponsive active launcher must not be unlinked by a
@@ -295,10 +295,10 @@ def main() -> int:
     tray = QSystemTrayIcon(base_icon)
     if not QSystemTrayIcon.isSystemTrayAvailable():
         log("no system tray on this desktop: running without an icon "
-            "(stop it from JARVIS Setup -> Double-clap activation)")
+            "(stop it from MIA Setup -> Double-clap activation)")
 
     def notify(text: str, ms: int = 3000, critical: bool = False) -> None:
-        tray.showMessage("JARVIS Clap Launcher", text,
+        tray.showMessage("MIA Clap Launcher", text,
                          QSystemTrayIcon.MessageIcon.Critical if critical
                          else QSystemTrayIcon.MessageIcon.Information, ms)
 
@@ -308,7 +308,7 @@ def main() -> int:
         if state["paused"]:
             return "Paused - claps are ignored"
         if state["running"]:
-            return "JARVIS is running - not listening"
+            return "MIA is running - not listening"
         if state["stream"] is None:
             return "Microphone unavailable"
         return f"Listening for {pattern()}"
@@ -320,7 +320,7 @@ def main() -> int:
         text = status_text()
         a_status.setText("●  " + text if state["stream"] is not None else "○  " + text)
         tray.setIcon(base_icon if state["stream"] is not None else dim_icon)
-        tray.setToolTip(f"JARVIS Clap Launcher\n{text}\n"
+        tray.setToolTip(f"MIA Clap Launcher\n{text}\n"
                         "Sound is analysed on this computer only; nothing is recorded.")
 
     # ── microphone ───────────────────────────────────────────────────────────
@@ -402,14 +402,14 @@ def main() -> int:
     # Instant standby was never integrated with main.py's lifecycle and could
     # start a second live assistant. It remains disabled until a GUI-only
     # standby protocol exists.
-    # ── starting JARVIS ──────────────────────────────────────────────────────
+    # ── starting MIA ──────────────────────────────────────────────────────
     def launch(source: str) -> None:
         if time.monotonic() - state["launched_at"] < 8.0:
             return
         if state["running"]:
-            notify("JARVIS is already running.", 2500)
+            notify("MIA is already running.", 2500)
             return
-        close_mic("starting JARVIS")
+        close_mic("starting MIA")
         try:
             out = _open_jarvis_log(f"started by {source}")
             command = [python_exe()] if FROZEN else [python_exe(), str(ROOT / "main.py")]
@@ -419,21 +419,21 @@ def main() -> int:
             out.close()             # the child holds its own handle
             state["launched_at"] = time.monotonic()
             state["running"] = True
-            log(f"JARVIS started ({source}), pid {state['child'].pid}")
+            log(f"MIA started ({source}), pid {state['child'].pid}")
             refresh()
             QTimer.singleShot(4000, check_started)
         except Exception as e:
-            log(f"could not start JARVIS: {e!r}")
-            notify(f"Could not start JARVIS: {e}", 5000, critical=True)
+            log(f"could not start MIA: {e!r}")
+            notify(f"Could not start MIA: {e}", 5000, critical=True)
             open_mic()
 
     def check_started() -> None:
-        # Never report success without checking: a JARVIS that dies during
+        # Never report success without checking: a MIA that dies during
         # start-up is said out loud, with where to look.
         child = state["child"]
         if child is not None and child.poll() is not None:
-            log(f"JARVIS exited during start-up with code {child.returncode} - see logs/jarvis.log")
-            notify(f"JARVIS stopped while starting (code {child.returncode}). "
+            log(f"MIA exited during start-up with code {child.returncode} - see logs/jarvis.log")
+            notify(f"MIA stopped while starting (code {child.returncode}). "
                    f"Details: {LOG_DIR / 'jarvis.log'}", 6000, critical=True)
             state.update(child=None, running=False, launched_at=0.0)
             open_mic()
@@ -441,7 +441,7 @@ def main() -> int:
     def on_clap() -> None:
         log("pattern heard")
         if not state["running"]:
-            notify("Clap heard - starting JARVIS.", 2000)
+            notify("Clap heard - starting MIA.", 2000)
         launch("a clap")
 
     def on_heard(reason: str) -> None:
@@ -453,7 +453,7 @@ def main() -> int:
     bridge.clap.connect(on_clap)
     bridge.heard.connect(on_heard)
 
-    # ── keeping the microphone free while JARVIS runs ────────────────────────
+    # ── keeping the microphone free while MIA runs ────────────────────────
     busy = {"checking": False}
 
     def poll() -> None:
@@ -477,7 +477,7 @@ def main() -> int:
         if running:
             state["running"] = True
             if state["stream"] is not None:
-                close_mic("JARVIS is running")
+                close_mic("MIA is running")
             refresh()
             return
         if time.monotonic() - state["launched_at"] < 10.0:
@@ -500,7 +500,7 @@ def main() -> int:
     # ── learning this microphone's clap ──────────────────────────────────────
     def learn() -> None:
         if state["running"] or state["paused"] or state["stream"] is None:
-            notify("Learning needs the microphone: close JARVIS and un-pause first.", 4000)
+            notify("Learning needs the microphone: close MIA and un-pause first.", 4000)
             return
         state["learning"] = ClapDetector(learn=True)
         detector["d"] = state["learning"]
@@ -532,7 +532,7 @@ def main() -> int:
         log("learned clap level forgotten")
         notify("Back to the default clap detection.", 2500)
 
-    # ── control channel (JARVIS's SETUP drawer, a second copy) ───────────────
+    # ── control channel (MIA's SETUP drawer, a second copy) ───────────────
     def on_connection() -> None:
         sock = server.nextPendingConnection()
         if sock is None:
@@ -552,10 +552,10 @@ def main() -> int:
                                     "text": status_text()})
             elif line == "show":
                 notify(f"{status_text()}. To stop it: right-click this icon -> Quit, "
-                       f"or in JARVIS: Setup -> Double-clap activation.", 5000)
+                       f"or in MIA: Setup -> Double-clap activation.", 5000)
                 reply = "ok"
             elif line == "quit":
-                log("stopped from JARVIS")
+                log("stopped from MIA")
                 notify("Stopped. Open the shortcut to start it again.", 2500)
                 QTimer.singleShot(300, app.quit)
                 reply = "ok"
@@ -575,7 +575,7 @@ def main() -> int:
     menu = QMenu()
     menu.addAction(a_status)
     menu.addSeparator()
-    a_start = menu.addAction("Start JARVIS now")
+    a_start = menu.addAction("Start MIA now")
     a_start.triggered.connect(lambda: launch("the tray menu"))
     a_pause = menu.addAction("Pause listening")
     a_pause.setCheckable(True)
@@ -661,7 +661,7 @@ def main() -> int:
     state["running"] = jarvis_running()
     if not state["running"]:
         open_mic()
-        notify(f"Listening. {pattern()[0].upper() + pattern()[1:]} starts JARVIS. "
+        notify(f"Listening. {pattern()[0].upper() + pattern()[1:]} starts MIA. "
                "Sound is analysed on this computer only.")
     refresh()
 

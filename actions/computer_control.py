@@ -380,7 +380,7 @@ def _close_app(app_name: str, confirmed_index: int | None = None) -> str:
         No target. It sent Alt+F4 to whatever window had focus, and while
         somebody is talking to the assistant the window with focus is very
         often the assistant — which is why people reported that asking it to
-        close an app closed JARVIS itself. It also returned nothing at all, so
+        close an app closed MIA itself. It also returned nothing at all, so
         the model announced a success it had no information about.
 
         The keystroke is not fixable by aiming it better. "The focused window"
@@ -680,7 +680,7 @@ def computer_control(
             microphone_locked = input_lock.hold(
                 "computer-screen-action",
                 title="SCREEN ACTION",
-                line="Microphone input is paused while JARVIS controls the screen.",
+                line="Microphone input is paused while MIA controls the screen.",
                 fallback=False,
                 tone="active",
             )

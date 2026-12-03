@@ -1,14 +1,14 @@
 """
-JARVIS plugin — 3D Printer Control (Phase 1).
+MIA plugin — 3D Printer Control (Phase 1).
 
 Voice control for any Bambu Lab printer (and, later, Creality/Klipper) over the
 local network: ask for status, pause / resume / stop the print, toggle the
-chamber light, or have JARVIS proactively tell you when a print finishes or fails.
+chamber light, or have MIA proactively tell you when a print finishes or fails.
 
 This plugin is for EVERYONE, not one machine — it holds no printer-specific
 values. Connection details (brand, IP, access code, serial) are entered by each
 user in the ⚙ plugin-settings tab and read back through plugins._printer_core.
-Spoken return strings are English on purpose: JARVIS re-speaks them in the
+Spoken return strings are English on purpose: MIA re-speaks them in the
 user's own language (project rule).
 
 Requires:  pip install paho-mqtt   (only needed to actually reach a Bambu; the
@@ -175,7 +175,7 @@ def _eta_clock(remaining_min) -> str | None:
 
 
 def _say(player, directive: str) -> None:
-    """Ask JARVIS to speak (it phrases the English directive in the user's
+    """Ask MIA to speak (it phrases the English directive in the user's
     language). Safe no-op if the host doesn't expose request_say."""
     if player is None:
         return
@@ -191,7 +191,7 @@ def _log(player, msg: str) -> None:
     print(f"[Printer] {msg}")
     if player is not None:
         try:
-            player.write_log(f"JARVIS: {msg}")
+            player.write_log(f"MIA: {msg}")
         except Exception:
             pass
 

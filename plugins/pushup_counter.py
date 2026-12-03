@@ -1,8 +1,8 @@
 """
 Plugin — Pushup Counter (webcam vision).
 
-Say "Jarvis, count my pushups" (any language) — the HUD switches to the
-live camera, a 5-second countdown lets you get into position, then JARVIS
+Say "Mia, count my pushups" (any language) — the HUD switches to the
+live camera, a 5-second countdown lets you get into position, then MIA
 counts your reps live on screen and finally delivers the result with
 playful, teasing motivational commentary in your language.
 
@@ -92,7 +92,7 @@ _MAX_SESSION_SECONDS = 180
 _IDLE_END_SECONDS    = 20    # end after this long without a rep (once started)
 _IDLE_ABORT_SECONDS  = 40    # abort if NO rep ever happens
 _FPS                 = 20
-_CYAN   = (255, 190, 40)     # JARVIS cyan-blue (BGR)
+_CYAN   = (255, 190, 40)     # MIA cyan-blue (BGR)
 _BRIGHT = (255, 235, 130)
 
 

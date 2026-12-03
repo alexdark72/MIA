@@ -50,7 +50,7 @@ def task_engine(parameters: dict, player=None) -> str:
 TOOL = {
     "name": "task_engine",
     "description": (
-        "Create and manage persistent background tasks in JARVIS's shared Task Engine. "
+        "Create and manage persistent background tasks in MIA's shared Task Engine. "
         "Use start for work that should continue independently while chatting; list/status/result "
         "to monitor it; steer to change instructions; finish to ask for a report; cancel to stop; "
         "retry to restart a failed task. Tasks appear in the right-side TASKS panel."

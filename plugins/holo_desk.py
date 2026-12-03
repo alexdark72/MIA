@@ -260,7 +260,7 @@ def _tell_situation(on: bool) -> None:
     try:
         from core import situation
     except ImportError:
-        return                          # an older host (Jarvis) has no such thing
+        return                          # an older host (Mia) has no such thing
     if on:
         situation.register(_NAME, _situation)
         if hasattr(situation, "host"):

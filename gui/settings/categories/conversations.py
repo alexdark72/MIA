@@ -29,7 +29,7 @@ class ConversationMemoryPage(QWidget):
         privacy = SettingsSection(
             "Conversation recall",
             "Local transcript storage is opt-in. Stored files remain on this device; "
-            "when you ask JARVIS to recall something, matching excerpts are sent "
+            "when you ask MIA to recall something, matching excerpts are sent "
             "to the active AI provider to answer.",
         )
         self.enabled = QCheckBox("Store new conversations locally")
@@ -40,7 +40,7 @@ class ConversationMemoryPage(QWidget):
         privacy.add_row(
             SettingRow(
                 "Local history",
-                "Save user and JARVIS transcript text for later search.",
+                "Save user and MIA transcript text for later search.",
                 self.enabled,
             )
         )

@@ -1,5 +1,5 @@
 """
-plugins/_electricity_cost_panel.py — Sci-Fi Arc Reactor Power & Electricity Cost HUD Panel for JARVIS.
+plugins/_electricity_cost_panel.py — Sci-Fi Arc Reactor Power & Electricity Cost HUD Panel for MIA.
 
 Renders an animated circular Arc Reactor power meter, live wattage telemetry,
 component draw breakdown (CPU, GPU, System Base), and real-time financial running cost projections.

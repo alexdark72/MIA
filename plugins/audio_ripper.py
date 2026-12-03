@@ -1,5 +1,5 @@
 """
-JARVIS plugin — Video to MP3 Audio Extractor (audio_ripper.py).
+MIA plugin — Video to MP3 Audio Extractor (audio_ripper.py).
 
 Extracts high-quality MP3 audio from any YouTube, reel, clip, or video URL
 (or clipboard link) and saves it directly to the user's Music folder.

@@ -1,5 +1,5 @@
 """
-JARVIS plugin — Birthday & Event Countdown (event_countdown.py).
+MIA plugin — Birthday & Event Countdown (event_countdown.py).
 
 Tracks birthdays, anniversaries, bill due dates, holidays, and milestones with
 exact day countdowns. Reminds the user of upcoming events, announces birthdays
@@ -301,7 +301,7 @@ def run(parameters: dict[str, Any], player=None) -> str:
 
     # ── 5. LIST UPCOMING EVENTS ─────────────────────────────────────────────
     if not events:
-        return "You have no upcoming events or birthdays saved yet. Say 'Jarvis, add Malu's birthday on June 15' to get started."
+        return "You have no upcoming events or birthdays saved yet. Say 'Mia, add Malu's birthday on June 15' to get started."
 
     # Sort events by days remaining
     annotated = []

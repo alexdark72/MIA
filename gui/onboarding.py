@@ -1,4 +1,4 @@
-"""First-run onboarding for JARVIS.
+"""First-run onboarding for MIA.
 
 The wizard keeps language, consent, optional computer capabilities, and Gemini
 credential setup in one explicit flow. Network validation runs off the UI thread.
@@ -40,12 +40,12 @@ PRIVACY_NOTICE_VERSION = "1.0"
 GOOGLE_AI_STUDIO_URL = "https://aistudio.google.com/apikey"
 
 _PERMISSION_ITEMS = (
-    ("observe_screen", "Screen observation", "Allow JARVIS to capture the screen only when you ask it to."),
-    ("find_elements", "Find interface elements", "Allow JARVIS to identify visible controls before acting."),
+    ("observe_screen", "Screen observation", "Allow MIA to capture the screen only when you ask it to."),
+    ("find_elements", "Find interface elements", "Allow MIA to identify visible controls before acting."),
     ("move_mouse", "Move and scroll the pointer", "Allow pointer movement and scrolling when requested."),
-    ("click", "Click and drag", "Allow JARVIS to click, drag, or press visible controls."),
-    ("type", "Keyboard input", "Allow JARVIS to type text or use keyboard shortcuts."),
-    ("clipboard", "Clipboard access", "Allow JARVIS to read or replace clipboard contents."),
+    ("click", "Click and drag", "Allow MIA to click, drag, or press visible controls."),
+    ("type", "Keyboard input", "Allow MIA to type text or use keyboard shortcuts."),
+    ("clipboard", "Clipboard access", "Allow MIA to read or replace clipboard contents."),
 )
 
 
@@ -175,7 +175,7 @@ class OnboardingDialog(QDialog):
         self._labels: dict[str, QLabel] = {}
         self._buttons: dict[str, QPushButton] = {}
 
-        self.setWindowTitle("JARVIS — Setup")
+        self.setWindowTitle("MIA — Setup")
         self.setModal(True)
         self.setMinimumSize(620, 620)
         self.resize(740, 720)
@@ -279,7 +279,7 @@ class OnboardingDialog(QDialog):
         header_layout = QVBoxLayout(header)
         header_layout.setContentsMargins(20, 16, 20, 14)
         header_layout.setSpacing(5)
-        brand = QLabel("J.A.R.V.I.S.")
+        brand = QLabel("MIA.")
         brand.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
         brand.setStyleSheet(f"color:{C.PRI}; letter-spacing:2px;")
         header_layout.addWidget(brand)
@@ -358,7 +358,7 @@ class OnboardingDialog(QDialog):
         return page, layout
 
     def _build_language_page(self) -> None:
-        _, layout = self._page("Choose your interface language", "JARVIS selected this language from your operating system. You can change it now; it will be used throughout JARVIS.")
+        _, layout = self._page("Choose your interface language", "MIA selected this language from your operating system. You can change it now; it will be used throughout MIA.")
         self._language_combo = QComboBox()
         for code, name in LANGUAGES.items():
             self._language_combo.addItem(name, code)
@@ -379,7 +379,7 @@ class OnboardingDialog(QDialog):
         layout.addWidget(self._cloud_voice_check)
 
     def _build_permissions_page(self) -> None:
-        _, layout = self._page("Choose what JARVIS may access", "These optional computer-control permissions start disabled. You can change them later in Settings.")
+        _, layout = self._page("Choose what MIA may access", "These optional computer-control permissions start disabled. You can change them later in Settings.")
         for key, title, description in _PERMISSION_ITEMS:
             check = QCheckBox()
             self._permission_checks[key] = check
@@ -400,7 +400,7 @@ class OnboardingDialog(QDialog):
         layout.addStretch(1)
 
     def _build_api_page(self) -> None:
-        _, layout = self._page("Connect Google Gemini", "JARVIS uses Gemini Live as its default Online assistant.")
+        _, layout = self._page("Connect Google Gemini", "MIA uses Gemini Live as its default Online assistant.")
         self._api_hint = QLabel()
         self._api_hint.setWordWrap(True)
         self._api_hint.setStyleSheet(f"color:{C.TEXT_MED};")
@@ -435,12 +435,12 @@ class OnboardingDialog(QDialog):
 
     def _agreement_html(self) -> str:
         sections = (
-            ("Use of the application", "JARVIS is a desktop assistant. Use it only for lawful purposes. You are responsible for the prompts, commands, files and actions you initiate."),
-            ("Cloud processing", "When Gemini Live is used, text, voice audio and other content you submit may be processed by Google under Google's terms and privacy policy. JARVIS does not operate Google's service."),
-            ("Local data and credentials", "Settings, memories and logs are stored in your local JARVIS profile. Your Gemini API key is stored in the local configuration file. Protect your device account and do not share that file."),
-            ("Computer access", "Screen capture, pointer, keyboard and clipboard capabilities are optional. Keep them disabled unless needed. JARVIS must operate within the permissions you grant; review sensitive actions before confirming them."),
+            ("Use of the application", "MIA is a desktop assistant. Use it only for lawful purposes. You are responsible for the prompts, commands, files and actions you initiate."),
+            ("Cloud processing", "When Gemini Live is used, text, voice audio and other content you submit may be processed by Google under Google's terms and privacy policy. MIA does not operate Google's service."),
+            ("Local data and credentials", "Settings, memories and logs are stored in your local MIA profile. Your Gemini API key is stored in the local configuration file. Protect your device account and do not share that file."),
+            ("Computer access", "Screen capture, pointer, keyboard and clipboard capabilities are optional. Keep them disabled unless needed. MIA must operate within the permissions you grant; review sensitive actions before confirming them."),
             ("Limitations and third-party terms", "AI output may be incorrect or incomplete. Verify important information and review actions before changing files, accounts or systems. You must follow Google's Gemini terms and applicable laws. You can revoke your API key in Google AI Studio."),
-            ("Your choices and local data", "You can change optional computer permissions in Settings, clear saved conversations and memories using the available controls, and remove local JARVIS profile data from your device. Removing profile data may delete settings, conversations, memories and logs."),
+            ("Your choices and local data", "You can change optional computer permissions in Settings, clear saved conversations and memories using the available controls, and remove local MIA profile data from your device. Removing profile data may delete settings, conversations, memories and logs."),
             ("Notice", "This is a basic in-app agreement and privacy notice, not a substitute for a complete published EULA or privacy policy."),
         )
         parts = []
@@ -458,9 +458,9 @@ class OnboardingDialog(QDialog):
         )
 
     def _retranslate(self) -> None:
-        self.setWindowTitle(self._t("JARVIS — Setup"))
+        self.setWindowTitle(self._t("MIA — Setup"))
         self._title_bar._title_label.setText(
-            self._t("J.A.R.V.I.S.  /  INITIALIZATION")
+            self._t("MIA.  /  INITIALIZATION")
         )
         self._title_bar.findChild(QPushButton, "OnboardingClose").setToolTip(
             self._t("Close setup")
@@ -468,14 +468,14 @@ class OnboardingDialog(QDialog):
         for key, widget in self._labels.items():
             widget.setText(self._t(key))
         self._header_title.setText(
-            self._t("Welcome to JARVIS")
+            self._t("Welcome to MIA")
             if not self._reconfigure
             else self._t("Update Gemini API key")
         )
         self._step_label.setText(
             self._t("Step {current} of {total}", current=self._step + 1, total=4)
         )
-        self._exit_btn.setText(self._t("Exit JARVIS"))
+        self._exit_btn.setText(self._t("Exit MIA"))
         self._back_btn.setText(self._t("Back"))
         self._next_btn.setText(
             self._t("Verify key and finish") if self._step == 3
@@ -498,7 +498,7 @@ class OnboardingDialog(QDialog):
         )
         self._api_hint.setText(
             self._t(
-                "Create an API key in Google AI Studio. JARVIS stores it in your local profile configuration; requests are sent directly to Google."
+                "Create an API key in Google AI Studio. MIA stores it in your local profile configuration; requests are sent directly to Google."
             )
         )
         self._show_key.setText(self._t("Show API key"))

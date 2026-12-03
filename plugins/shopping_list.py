@@ -4,7 +4,7 @@ Plugin — Shopping list.
 A persistent shopping list you manage entirely by voice: "add milk, eggs
 and bread", "I bought the milk" (check it off), "what's on the list?", "clear the
 list". It lives in memory/shopping_list.json, so it's still there tomorrow
-and across sessions — the small remembered detail that makes JARVIS feel
+and across sessions — the small remembered detail that makes MIA feel
 like it's actually keeping track for you, which a stateless model can't.
 
 Pure Python, no third-party dependency, cross-OS, all languages (item
@@ -121,7 +121,7 @@ def _save(data: dict) -> bool:
 
 
 def _remember(data: dict) -> None:
-    """Mirror the current to-buy list into a single rolling memory note, so JARVIS
+    """Mirror the current to-buy list into a single rolling memory note, so MIA
     can answer 'what's on my shopping list' in a later conversation. One fixed key
     is overwritten each time; when the list empties, the note is removed — so
     memory never accumulates stale lists."""

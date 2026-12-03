@@ -33,7 +33,7 @@ class AssistantIdentityPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(Space.LG)
 
-        section = SettingsSection("Assistant profile", "Choose how JARVIS identifies itself and addresses you.")
+        section = SettingsSection("Assistant profile", "Choose how MIA identifies itself and addresses you.")
         self.assistant_name_input = QLineEdit(assistant_name)
         self.assistant_name_input.setObjectName("assistant_name")
         self.assistant_name_input.setAccessibleName("Assistant name")
@@ -58,7 +58,7 @@ class AssistantIdentityPage(QWidget):
 
         behavior = SettingsSection(
             "Behavior profile",
-            "Tune JARVIS response behavior. These preferences apply to live model instructions.",
+            "Tune MIA response behavior. These preferences apply to live model instructions.",
         )
         self.personality_combo = QComboBox()
         self.personality_combo.setObjectName("identity_personality")
@@ -93,7 +93,7 @@ class AssistantIdentityPage(QWidget):
             self.response_style_combo.setCurrentIndex(style_index)
         behavior.add_row(SettingRow(
             "Response detail",
-            "Set the default explanation depth; JARVIS can adapt to each request.",
+            "Set the default explanation depth; MIA can adapt to each request.",
             self.response_style_combo,
         ))
 
@@ -137,7 +137,7 @@ class AssistantIdentityPage(QWidget):
         try:
             saved = bool(
                 self._apply_changes(
-                    self.assistant_name_input.text().strip() or "JARVIS",
+                    self.assistant_name_input.text().strip() or "MIA",
                     self.user_name_input.text().strip(),
                     str(self.voice_combo.currentData() or ""),
                     str(self.personality_combo.currentData() or "professional"),
@@ -156,7 +156,7 @@ class AssistantIdentityPage(QWidget):
             self.feedback.show()
             return False
         self._initial = (
-            self.assistant_name_input.text().strip() or "JARVIS",
+            self.assistant_name_input.text().strip() or "MIA",
             self.user_name_input.text().strip(),
             str(self.voice_combo.currentData() or ""),
             str(self.personality_combo.currentData() or "professional"),

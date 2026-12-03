@@ -1,1 +1,1 @@
-"""Modular native Qt interface for JARVIS."""
+"""Modular native Qt interface for MIA."""

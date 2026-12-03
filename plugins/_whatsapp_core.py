@@ -1,5 +1,5 @@
 """
-Shared WhatsApp access layer for the JARVIS WhatsApp plugins.
+Shared WhatsApp access layer for the MIA WhatsApp plugins.
 
 NOT A PLUGIN. The leading underscore keeps the loader from treating it as one
 (core/plugin_loader.py skips `_*.py`), exactly like _google_core.py serves the
@@ -2960,7 +2960,7 @@ class WindowsDesktop(Transport):
 
         The one check that stays is that WhatsApp actually has the keyboard
         before anything is typed. That is not caution for its own sake: without
-        it a contact's name went into JARVIS's own command box once, and the
+        it a contact's name went into MIA's own command box once, and the
         Enter that followed placed a real call to a real person. Every keystroke
         below is global — it goes to whatever window is in front — so knowing
         which window that is, is the difference between typing and firing blind.
@@ -3046,7 +3046,7 @@ class WindowsDesktop(Transport):
         window Windows currently considers the foreground — so the whole
         sequence is guarded by "does WhatsApp have the keyboard", and when the
         answer is no it correctly refuses to type. That guard is not optional;
-        without it a contact's name once went into JARVIS's own input box and
+        without it a contact's name once went into MIA's own input box and
         the Enter behind it placed a real call.
 
         The trouble is that the moment this runs is the worst possible moment
@@ -3518,7 +3518,7 @@ class WindowsDesktop(Transport):
         # ask the question at the one moment an extra WhatsApp window exists.
         #
         # They do go stale — WhatsApp restarts, and the user is not going to
-        # restart JARVIS to match. A dead handle would leave `main` empty and
+        # restart MIA to match. A dead handle would leave `main` empty and
         # every poll would then walk the WinUI shell, which is ~6000 elements
         # and about four seconds, once every third of a second. So they are
         # re-picked when they die, and _pick_windows takes the LARGEST window,
@@ -4260,7 +4260,7 @@ class WebTransport(Transport):
 #  TWO THINGS THE USER MUST DO, AND THEY ARE TOLD BOTH
 #      pip install pyobjc-framework-ApplicationServices pyobjc-framework-Cocoa
 #      System Settings → Privacy & Security → Accessibility → allow whatever
-#      runs JARVIS (Terminal, iTerm, the app bundle).
+#      runs MIA (Terminal, iTerm, the app bundle).
 #  Without the permission the API returns empty trees rather than an error, and
 #  a plugin that silently sees nothing is the worst possible failure. diagnose()
 #  checks the permission explicitly and says which of the two is missing.

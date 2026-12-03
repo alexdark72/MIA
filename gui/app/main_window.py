@@ -94,7 +94,7 @@ from PyQt6.QtGui import (
 # Video playback for the HUD. Part of PyQt6, so it costs no new dependency —
 # but the multimedia plugins are a separate piece of the Qt install and can be
 # absent on a stripped-down system, so a failure here disables one feature
-# rather than stopping JARVIS from starting.
+# rather than stopping MIA from starting.
 try:
     from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
     from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
@@ -326,18 +326,18 @@ class HudCanvas(QWidget):
     muteToggleRequested = pyqtSignal()
 
     def __init__(
-        self, face_path: str, assistant_name: str = "J.A.R.V.I.S", parent=None
+        self, face_path: str, assistant_name: str = "MIA", parent=None
     ):
         super().__init__(parent)
         self.setMinimumSize(300, 300)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.setAccessibleName("JARVIS assistant status display")
+        self.setAccessibleName("MIA assistant status display")
         self.setAccessibleDescription(
             "Status: initialising. microphone is unmuted. "
             "Double-click the orbital display to toggle the microphone."
         )
         self.setToolTip(
-            "JARVIS live status · Double-click the orbital display to toggle microphone"
+            "MIA live status · Double-click the orbital display to toggle microphone"
         )
 
         self.muted = False
@@ -346,6 +346,18 @@ class HudCanvas(QWidget):
         self._assistant_name = assistant_name
 
         self._avatar = None
+        # MIA central portrait (assets/images/mia.png). Loaded once; the feathered,
+        # size-specific version is cached in _mia_cache by _mia_pixmap().
+        self._mia_src = None
+        self._mia_cache = (None, None)
+        try:
+            _mia_file = BASE_DIR / "assets" / "images" / "mia.png"
+            if _mia_file.is_file():
+                _pm = QPixmap(str(_mia_file))
+                if not _pm.isNull():
+                    self._mia_src = _pm
+        except Exception:
+            self._mia_src = None
         from memory.config_manager import get_hud_style
 
         self.hud_style = get_hud_style()
@@ -585,7 +597,7 @@ class HudCanvas(QWidget):
             self._pointer_target_y - self._pointer_tilt_y
         ) * pointer_lerp
         # Integrated, not derived from absolute time: multiplying wall-clock by
-        # a rate that changes with state jumps the rings the instant JARVIS
+        # a rate that changes with state jumps the rings the instant MIA
         # starts talking. Same lesson the head's sway taught.
         self._core_phase += min(0.10, max(0.0, dt))
         self._orb_rot += min(0.10, max(0.0, dt)) * (
@@ -906,7 +918,7 @@ class HudCanvas(QWidget):
         p.drawEllipse(QRectF(cx - inner, cy - inner, inner * 2, inner * 2))
 
         # 9. The name, sized from the string rather than from the radius alone:
-        #    "J.A.R.V.I.S" and a name someone renamed to "MAX" are very
+        #    "MIA" and a name someone renamed to "MAX" are very
         #    different widths, and a fixed fraction of r spills one of them past
         #    the ring it is supposed to sit inside.
         name = self._assistant_name or ""
@@ -1057,6 +1069,80 @@ class HudCanvas(QWidget):
             )
         p.setBrush(Qt.BrushStyle.NoBrush)
 
+    def _mia_pixmap(self, w: int, h: int):
+        """The MIA portrait scaled to w x h with its edges faded into the HUD.
+
+        The source is a rectangle on a near-black background, so it is multiplied
+        by an elliptical alpha mask: no hard frame, it dissolves into the panel.
+        Rebuilt only when the (quantised) size changes — smooth scaling is costly.
+        """
+        key = (w // 4 * 4, h // 4 * 4)
+        if self._mia_cache[0] == key and self._mia_cache[1] is not None:
+            return self._mia_cache[1]
+        src = self._mia_src
+        scaled = src.scaled(
+            key[0] or 1,
+            key[1] or 1,
+            Qt.AspectRatioMode.IgnoreAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        )
+        out = QPixmap(scaled.size())
+        out.fill(Qt.GlobalColor.transparent)
+        q = QPainter(out)
+        q.drawPixmap(0, 0, scaled)
+        q.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationIn)
+        # Fade every edge to transparent: horizontal pass, then vertical pass.
+        # (A single radial mask leaves the rectangle's sides visible.)
+        for horizontal in (True, False):
+            g = QLinearGradient(
+                0.0, 0.0,
+                float(out.width()) if horizontal else 0.0,
+                0.0 if horizontal else float(out.height()),
+            )
+            g.setColorAt(0.0, QColor(0, 0, 0, 0))
+            g.setColorAt(0.16, QColor(0, 0, 0, 255))
+            g.setColorAt(0.84, QColor(0, 0, 0, 255))
+            g.setColorAt(1.0, QColor(0, 0, 0, 0))
+            q.fillRect(out.rect(), g)
+        q.end()
+        self._mia_cache = (key, out)
+        return out
+
+    def _paint_mia(self, p: QPainter, cx: float, top: float, band_h: float, W: float) -> None:
+        """MIA's portrait as the HUD centrepiece, with a state-coloured halo that
+        breathes at rest and swells with the voice level while speaking."""
+        src = self._mia_src
+        aspect = src.width() / max(1, src.height())
+        amp = 0.0 if self.muted else self._amp_disp
+        breathe = 1.0 + 0.012 * math.sin(self._core_phase * 1.3) + 0.045 * amp
+        h = band_h * breathe
+        w = h * aspect
+        if w > W * 0.92:
+            w = W * 0.92
+            h = w / aspect
+        cy = top + band_h / 2.0
+        main, acc = self._core_colours()
+        halo = acc if (self.speaking and not self.muted) else main
+
+        # halo behind the portrait
+        gr = max(w, h) * (0.62 + 0.10 * amp)
+        g = QRadialGradient(cx, cy, gr)
+        c0 = QColor(halo)
+        c0.setAlpha(int(55 + 120 * amp))
+        c1 = QColor(halo)
+        c1.setAlpha(0)
+        g.setColorAt(0.0, c0)
+        g.setColorAt(1.0, c1)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(g)
+        p.drawEllipse(QPointF(cx, cy), gr, gr)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+
+        pm = self._mia_pixmap(int(w), int(h))
+        p.setOpacity(0.55 if self.muted else 1.0)
+        p.drawPixmap(int(cx - pm.width() / 2.0), int(cy - pm.height() / 2.0), pm)
+        p.setOpacity(1.0)
+
     def paintEvent(self, _):
         p = QPainter(self)
         if (
@@ -1101,6 +1187,11 @@ class HudCanvas(QWidget):
                     _acc = qcol(C.PRI)
             self._avatar.paint(p, cx, _head_cy, _r_head, _main, _acc, qcol(C.BG))
 
+        elif self.hud_style == "mia" and self._mia_src is not None:
+            _band_t = 12.0
+            _band_h = max(60.0, _sy_status - 12.0 - _band_t)
+            self._paint_mia(p, cx, _band_t, _band_h, W)
+
         # reactor core — the other centrepiece, and the fallback if the head
         # could not be built. There is no third path: the old face.png branch
         # was unreachable (no such file ships) and the bare orb it fell through
@@ -1109,7 +1200,7 @@ class HudCanvas(QWidget):
             _band_t = 12.0
             _band_h = max(60.0, _sy_status - 12.0 - _band_t)
             _r = min(W * 0.46, _band_h / 2.0)
-            # Keep JARVIS's original orbital hologram as the HUD centrepiece.
+            # Keep MIA's original orbital hologram as the HUD centrepiece.
             # The Reactor Core renderer was introduced by the Mark LIX redesign;
             # the original interface uses the interactive 3D orbital network.
             self._paint_orb3d(p, cx, _band_t + _band_h / 2.0, _r, W, _band_h)
@@ -1135,7 +1226,7 @@ class HudCanvas(QWidget):
         # not repeatedly emit accessibility notifications.
         microphone_state = "muted" if self.muted else "unmuted"
         accessible_status = (
-            f"JARVIS status: {txt.lower()}. Microphone is {microphone_state}. "
+            f"MIA status: {txt.lower()}. Microphone is {microphone_state}. "
             "Double-click the orbital display to toggle the microphone."
         )
         if self.accessibleDescription() != accessible_status:
@@ -1163,7 +1254,7 @@ class HudCanvas(QWidget):
         )
 
         # waveform — reacts to the real audio level (mic while listening,
-        # JARVIS's own voice while speaking). Falls back to a gentle idle
+        # MIA's own voice while speaking). Falls back to a gentle idle
         # ripple when there's no sound. _amp_disp is the smoothed 0–1 level.
         wy = sy + 30
         N, bw = 36, 8
@@ -1335,7 +1426,7 @@ class FileDropZone(QWidget):
     def _browse(self):
         path, _ = QFileDialog.getOpenFileName(
             self,
-            "Select a file for JARVIS",
+            "Select a file for MIA",
             str(Path.home()),
             "All Files (*.*);;"
             "Images (*.jpg *.jpeg *.png *.gif *.webp *.bmp *.svg);;"
@@ -1601,7 +1692,7 @@ class SetupOverlay(QWidget):
 
         layout.addWidget(_lbl("◈  INITIALISATION REQUIRED", 13, True))
         layout.addWidget(
-            _lbl("Configure J.A.R.V.I.S. before first boot.", 9, color=C.PRI_DIM)
+            _lbl("Configure MIA. before first boot.", 9, color=C.PRI_DIM)
         )
         layout.addSpacing(6)
 
@@ -1620,12 +1711,12 @@ class SetupOverlay(QWidget):
         selected_language = self._language_combo.findData(language)
         self._language_combo.setCurrentIndex(max(0, selected_language))
         self._language_combo.setToolTip(
-            "Choose English, Russian, or Uzbek for JARVIS panels."
+            "Choose English, Russian, or Uzbek for MIA panels."
         )
         layout.addWidget(self._language_combo)
         layout.addWidget(
             _lbl(
-                "The selected language is applied throughout JARVIS after restart.",
+                "The selected language is applied throughout MIA after restart.",
                 7,
                 color=C.TEXT_DIM,
                 align=Qt.AlignmentFlag.AlignLeft,
@@ -1917,7 +2008,7 @@ class CustomizeOverlay(QWidget):
 
     def __init__(
         self,
-        assistant_name="JARVIS",
+        assistant_name="MIA",
         user_name="",
         ui_color=DEFAULT_UI_COLOR,
         voice="",
@@ -2081,7 +2172,7 @@ class CustomizeOverlay(QWidget):
         df_btn.setFixedSize(84, 30)
         df_btn.setFont(QFont(FONT_MONO, 8, QFont.Weight.Bold))
         df_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        df_btn.setAccessibleName("Default JARVIS color preset")
+        df_btn.setAccessibleName("Default MIA color preset")
         df_btn.setStyleSheet(f"""
             QPushButton {{
                 background:transparent; color:{C.TEXT_MED};
@@ -2090,7 +2181,7 @@ class CustomizeOverlay(QWidget):
             QPushButton:hover {{ color:{C.TEXT}; border-color:{C.BORDER_B}; }}
             QPushButton:focus {{ border:2px solid {C.PRI}; }}
         """)
-        df_btn.setToolTip("Restore the default JARVIS cyan accent")
+        df_btn.setToolTip("Restore the default MIA cyan accent")
         df_btn.clicked.connect(lambda: self._set_color(DEFAULT_UI_COLOR))
         clr_hdr.addWidget(df_btn)
         lay.addLayout(clr_hdr)
@@ -2152,7 +2243,7 @@ class CustomizeOverlay(QWidget):
         self._opacity_slider.setValue(self._initial_opacity)
         self._opacity_slider.setToolTip(
             _translate(
-                "Adjust the transparency of the main JARVIS window and its UI.",
+                "Adjust the transparency of the main MIA window and its UI.",
                 self._language,
             )
         )
@@ -2305,7 +2396,7 @@ class CustomizeOverlay(QWidget):
             self.hide()
 
     def _save(self):
-        name = self._name_input.text().strip() or "JARVIS"
+        name = self._name_input.text().strip() or "MIA"
         user = self._user_input.text().strip()
         self.saved.emit(
             name,
@@ -2618,11 +2709,11 @@ class ConfirmBanner(_HudOverlay):
 
 
 class AudioDeviceOverlay(_HudOverlay):
-    """Choose which microphone JARVIS listens to and which speakers it uses.
+    """Choose which microphone MIA listens to and which speakers it uses.
 
     Both audio streams used to open with no `device=` at all, so they always
     took the OS default — which on Windows moves by itself the moment a headset
-    is plugged in. 'JARVIS can't hear me' is usually 'JARVIS is listening to the
+    is plugged in. 'MIA can't hear me' is usually 'MIA is listening to the
     webcam'."""
 
     picked = pyqtSignal()  # emitted after Apply, when something changed
@@ -2724,7 +2815,7 @@ class AudioDeviceOverlay(_HudOverlay):
             # speaking into it.
             #
             # So the button is here, beside the dropdown, in the panel somebody
-            # opens when JARVIS cannot hear them. It replaces a loose
+            # opens when MIA cannot hear them. It replaces a loose
             # `ses_testi.py` in the project root that nobody would ever find.
             btn_row = QHBoxLayout()
             btn_row.setSpacing(6)
@@ -2775,12 +2866,12 @@ class AudioDeviceOverlay(_HudOverlay):
         self._test_result.connect(self._on_result)
 
         self._in_box = _row(
-            "MICROPHONE — what JARVIS hears you with", "input", get_input_device()
+            "MICROPHONE — what MIA hears you with", "input", get_input_device()
         )
         self._in_box.setObjectName("microphone")
         lay.addSpacing(4)
         self._out_box = _row(
-            "SPEAKERS — what JARVIS talks through", "output", get_output_device()
+            "SPEAKERS — what MIA talks through", "output", get_output_device()
         )
         self._out_box.setObjectName("speaker")
 
@@ -3010,7 +3101,7 @@ class _MemoryForgetSignals(QObject):
 
 
 class MemoryOverlay(_HudOverlay):
-    """Everything JARVIS has stored about you, and when it learned it.
+    """Everything MIA has stored about you, and when it learned it.
 
     Memory used to be a 2200-character store that deleted its oldest entries
     when full and mentioned it only on stdout. The cap is gone; this panel is
@@ -3351,7 +3442,7 @@ class MemoryOverlay(_HudOverlay):
         answer = QMessageBox.question(
             self,
             "Forget this saved fact?",
-            f"Remove “{key.replace('_', ' ')}” from JARVIS Memory? This cannot be undone.",
+            f"Remove “{key.replace('_', ' ')}” from MIA Memory? This cannot be undone.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         )
@@ -3474,7 +3565,7 @@ class ProvidersOverlay(_HudOverlay):
     _SLOTS = (
         ("stt", "1", "VOICE RECOGNITION", "Turns your speech into text."),
         ("llm", "2", "AI MODEL", "Understands your request, answers and uses tools."),
-        ("tts", "3", "SPOKEN VOICE", "Reads JARVIS responses aloud."),
+        ("tts", "3", "SPOKEN VOICE", "Reads MIA responses aloud."),
     )
 
     def __init__(self, parent=None, embedded: bool = False):
@@ -3561,7 +3652,7 @@ class ProvidersOverlay(_HudOverlay):
             outer.addWidget(title)
 
         sub = QLabel(self._tr(
-            "Choose where JARVIS runs its AI. "
+            "Choose where MIA runs its AI. "
             "Choose Online for cloud services or Offline for models on this device."
         ))
         sub.setWordWrap(True)
@@ -4583,11 +4674,11 @@ class ProvidersOverlay(_HudOverlay):
             )
         elif self._environment == "offline":
             self._footer.setText(
-                self._tr("Local setup selected. Save & Apply reconnects JARVIS using these models.")
+                self._tr("Local setup selected. Save & Apply reconnects MIA using these models.")
             )
         else:
             self._footer.setText(
-                self._tr("Online setup selected. Save & Apply reconnects JARVIS using these services.")
+                self._tr("Online setup selected. Save & Apply reconnects MIA using these services.")
             )
 
     # ── actions ──────────────────────────────────────────────────────────────
@@ -4834,7 +4925,7 @@ class ProvidersOverlay(_HudOverlay):
 
 
 class ClipboardPanel(QWidget):
-    """Floating panel shown when text is copied — offers quick Jarvis actions."""
+    """Floating panel shown when text is copied — offers quick Mia actions."""
 
     action_requested = pyqtSignal(str)
     _W, _H = 352, 116
@@ -4866,7 +4957,7 @@ class ClipboardPanel(QWidget):
 
         hdr = QHBoxLayout()
         hdr.setSpacing(6)
-        icon_lbl = QLabel("JARVIS")
+        icon_lbl = QLabel("MIA")
         icon_lbl.setFont(QFont(FONT_MONO, 8, QFont.Weight.Bold))
         icon_lbl.setStyleSheet(f"color: {C.PRI}; background: transparent;")
         hdr.addWidget(icon_lbl)
@@ -5255,14 +5346,14 @@ class CursorRadialMenu(QWidget):
 
     _ACTIONS = {
         "microphone": ("MIC", "Toggle microphone", "_toggle_mute"),
-        "ask": ("ASK", "Ask JARVIS", None),
+        "ask": ("ASK", "Ask MIA", None),
         "attach": ("FILE", "Attach a file", "_on_file_selected"),
         "summarize": ("SUMMARY", "Summarise copied text", None),
         "explain": ("EXPLAIN", "Explain copied text", None),
         "translate": ("TRANSLATE", "Translate copied text", None),
         "fix": ("FIX", "Fix copied text", None),
         "screen": ("REGION", "Select an area of the screen to analyze", None),
-        "interrupt": ("STOP", "Interrupt JARVIS", "_do_interrupt"),
+        "interrupt": ("STOP", "Interrupt MIA", "_do_interrupt"),
         "settings": ("SETTINGS", "Open cursor assistant settings", None),
     }
 
@@ -5300,7 +5391,7 @@ class CursorRadialMenu(QWidget):
         root.setContentsMargins(9, 6, 9, 7)
         root.setSpacing(4)
         header = QHBoxLayout()
-        title = QLabel("JARVIS")
+        title = QLabel("MIA")
         title.setFont(QFont(FONT_MONO, 7, QFont.Weight.Bold))
         title.setStyleSheet(f"color:{C.PRI};")
         header.addWidget(title)
@@ -5333,7 +5424,7 @@ class CursorRadialMenu(QWidget):
         prompt_row.setContentsMargins(0, 0, 0, 0)
         prompt_row.setSpacing(6)
         self.prompt = QLineEdit()
-        self.prompt.setPlaceholderText("Ask JARVIS about the copied text…")
+        self.prompt.setPlaceholderText("Ask MIA about the copied text…")
         self.prompt.returnPressed.connect(self._send_prompt)
         self.prompt.textEdited.connect(self._keep_prompt_open)
         self.prompt.setStyleSheet(
@@ -5423,7 +5514,7 @@ class CursorRadialMenu(QWidget):
         self._rebuild_actions()
         has_clipboard = bool(QApplication.clipboard().text().strip())
         self.prompt.setPlaceholderText(
-            "Ask about copied text…" if has_clipboard else "Ask JARVIS…"
+            "Ask about copied text…" if has_clipboard else "Ask MIA…"
         )
         x = point.x() + 12
         y = point.y() + 12
@@ -5750,7 +5841,7 @@ class CursorAnswerBubble(QWidget):
             )
         else:
             self._answer.setPlainText(
-                "Analysis failed. Check the JARVIS activity log and retry."
+                "Analysis failed. Check the MIA activity log and retry."
             )
 
     def set_ready(self):
@@ -6161,7 +6252,7 @@ class RemoteKeyOverlay(QWidget):
         if _blocked:
             warn = _lbl(
                 "?  Windows is blocking incoming connections to this copy of "
-                "Python, so your phone cannot reach this page. Restart JARVIS "
+                "Python, so your phone cannot reach this page. Restart MIA "
                 "and accept the Windows prompt, or remove the rules named "
                 + ", ".join(sorted({n for n, _ in _blocked}))
                 + " under Windows Defender Firewall → Inbound Rules.",
@@ -6316,7 +6407,7 @@ class RemoteKeyOverlay(QWidget):
         self._qr_label.setStyleSheet(
             f"color: {C.GREEN}; background: {C.PANEL2}; border-radius: 10px;"
         )
-        self._timer_lbl.setText("Phone connected — JARVIS ready")
+        self._timer_lbl.setText("Phone connected — MIA ready")
         self._timer_lbl.setStyleSheet(f"color: {C.GREEN}; background: transparent;")
 
     def _refresh_key(self):
@@ -6399,7 +6490,7 @@ class CommandPalette(QWidget):
 
     def _actions(self):
         return [
-            ("◉  Wake JARVIS now", lambda: self._owner._tap_wake_manual()),
+            ("◉  Wake MIA now", lambda: self._owner._tap_wake_manual()),
             ("⌁  Toggle microphone", self._owner._toggle_mute),
             ("⚙  Assistant identity settings", self._owner._open_customize),
             ("◈  Voice & Audio settings", self._owner._open_audio_devices),
@@ -6477,7 +6568,7 @@ class CommandPalette(QWidget):
 
 
 class MiniOrb(QWidget):
-    """Compact always-on-top JARVIS interface used in place of the main window."""
+    """Compact always-on-top MIA interface used in place of the main window."""
 
     def __init__(self, owner):
         # Deliberately parentless: hiding the full window must not hide this one.
@@ -6491,7 +6582,7 @@ class MiniOrb(QWidget):
         self._phase = 0.0
         self._collapsed = False
         self._last_muted = None
-        self.setWindowTitle("JARVIS Mini")
+        self.setWindowTitle("MIA Mini")
         self.setObjectName("MiniOrb")
         root = QVBoxLayout(self)
         self._root_layout = root
@@ -6503,9 +6594,9 @@ class MiniOrb(QWidget):
         self.orb.clicked.connect(self._expand)
         bar.addWidget(self.orb)
         self.title = _MiniOrbTitle(self)
-        self.title.setText("JARVIS")
+        self.title.setText("MIA")
         self.title.setFont(QFont(FONT_MONO, 8, QFont.Weight.Bold))
-        self.title.setToolTip("Drag to move JARVIS Mini")
+        self.title.setToolTip("Drag to move MIA Mini")
         bar.addWidget(self.title)
         self.status = QLabel("• READY")
         self.status.setFont(QFont(FONT_MONO, 7))
@@ -6513,7 +6604,7 @@ class MiniOrb(QWidget):
         bar.addStretch(1)
         self.full_button = self._icon_button(
             "fullscreen.svg",
-            "Return to the full JARVIS interface",
+            "Return to the full MIA interface",
             owner._restore_full_window,
         )
         bar.addWidget(self.full_button)
@@ -6522,7 +6613,7 @@ class MiniOrb(QWidget):
         )
         bar.addWidget(self.mic)
         self.stop_button = self._icon_button(
-            "stop.svg", "Interrupt JARVIS", owner._do_interrupt
+            "stop.svg", "Interrupt MIA", owner._do_interrupt
         )
         bar.addWidget(self.stop_button)
         self.collapse_button = self._icon_button(
@@ -6532,7 +6623,7 @@ class MiniOrb(QWidget):
         )
         bar.addWidget(self.collapse_button)
         self.close_button = self._icon_button(
-            "close.svg", "Hide JARVIS Mini", self.hide
+            "close.svg", "Hide MIA Mini", self.hide
         )
         bar.addWidget(self.close_button)
         root.addLayout(bar)
@@ -6540,7 +6631,7 @@ class MiniOrb(QWidget):
         row = QHBoxLayout()
         row.setSpacing(4)
         self.prompt = QLineEdit()
-        self.prompt.setPlaceholderText("Ask JARVIS…")
+        self.prompt.setPlaceholderText("Ask MIA…")
         self.prompt.returnPressed.connect(self._send)
         self.prompt.setFixedHeight(27)
         row.addWidget(self.prompt, 1)
@@ -6633,13 +6724,13 @@ class MiniOrb(QWidget):
             widget.setVisible(not collapsed)
         if collapsed:
             self.orb.setFixedSize(30, 30)
-            self.orb.setToolTip("Open JARVIS Mini")
+            self.orb.setToolTip("Open MIA Mini")
             self._root_layout.setContentsMargins(5, 5, 5, 5)
             self._root_layout.setSpacing(0)
             self.setFixedSize(42, 42)
         else:
             self.orb.setFixedSize(22, 22)
-            self.orb.setToolTip("JARVIS is ready")
+            self.orb.setToolTip("MIA is ready")
             self._root_layout.setContentsMargins(6, 5, 6, 5)
             self._root_layout.setSpacing(4)
             self.setFixedSize(292, 68)
@@ -6738,7 +6829,7 @@ class ContentReaderWindow(QWidget):
     def __init__(self, owner):
         super().__init__(None, Qt.WindowType.Window)
         self.owner = owner
-        self.setWindowTitle("JARVIS — READER")
+        self.setWindowTitle("MIA — READER")
         self.setMinimumSize(620, 420)
         self.resize(1020, 760)
         self.setStyleSheet(f"background: {C.BG}; color: {C.TEXT};")
@@ -6751,7 +6842,7 @@ class ContentReaderWindow(QWidget):
         self._title.setFont(QFont(FONT_UI, 13, QFont.Weight.Bold))
         self._title.setStyleSheet(f"color: {C.PRI}; background: transparent;")
         head.addWidget(self._title, 1)
-        dock = QPushButton("↙  RETURN TO JARVIS")
+        dock = QPushButton("↙  RETURN TO MIA")
         dock.clicked.connect(owner._reattach_content)
         head.addWidget(dock)
         root.addLayout(head)
@@ -6766,7 +6857,7 @@ class ContentReaderWindow(QWidget):
         tools.addWidget(find_btn)
         for label, callback in (
             ("COPY ALL", self._copy_all),
-            ("ASK JARVIS", lambda: self._operate("ask")),
+            ("ASK MIA", lambda: self._operate("ask")),
             ("SUMMARISE", lambda: self._operate("summarise")),
             ("TRANSLATE", lambda: self._operate("translate")),
         ):
@@ -6801,7 +6892,7 @@ class ContentReaderWindow(QWidget):
         root.addWidget(self._tabs, 1)
 
         self._status = QLabel(
-            "Select text to ask JARVIS about it. Right-click for copy options."
+            "Select text to ask MIA about it. Right-click for copy options."
         )
         self._status.setFont(QFont(FONT_UI, 9))
         self._status.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
@@ -6895,7 +6986,7 @@ class ContentReaderWindow(QWidget):
             "translate": f"Translate this passage to English:\n\n{selected}",
         }
         self.owner._dispatch_text(prompts[operation])
-        self._status.setText("Sent to JARVIS. The reader stays open while it responds.")
+        self._status.setText("Sent to MIA. The reader stays open while it responds.")
 
     def closeEvent(self, event):
         if getattr(self.owner, "_reader_detaching", False):
@@ -6919,7 +7010,7 @@ class _GalaxyBG(QWidget):
 
 
 class _WindowHeader(QWidget):
-    """JARVIS-styled title bar with native desktop window movement."""
+    """MIA-styled title bar with native desktop window movement."""
 
     def __init__(self, owner):
         super().__init__(owner)
@@ -7050,8 +7141,8 @@ class _ProjectEditorPage(QWidget):
         layout.setContentsMargins(12, 8, 12, 12)
         layout.setSpacing(8)
         toolbar = QHBoxLayout()
-        self._back_button = QPushButton("<  JARVIS")
-        self._back_button.setToolTip("Return to the JARVIS dashboard")
+        self._back_button = QPushButton("<  MIA")
+        self._back_button.setToolTip("Return to the MIA dashboard")
         self._back_button.setMinimumHeight(30)
         self._back_button.clicked.connect(owner._show_dashboard)
         toolbar.addWidget(self._back_button)
@@ -7117,7 +7208,7 @@ class _ProjectEditorPage(QWidget):
     def _update_modified_state(self, modified: bool):
         self.modified_changed.emit(str(self._path), modified)
         self.setWindowTitle(
-            f"{'* ' if modified else ''}{self._path.name} - JARVIS Editor"
+            f"{'* ' if modified else ''}{self._path.name} - MIA Editor"
         )
         self._save_button.setEnabled(modified)
         self._status.setText("Unsaved changes" if modified else "Saved")
@@ -7197,7 +7288,7 @@ class _WinPTYTerminal:
     def read(self, blocking=False):
         del blocking
         try:
-            # The pywinpty version bundled by JARVIS does not support a
+            # The pywinpty version bundled by MIA does not support a
             # timeout keyword on PtyProcess.read(). Its socket-backed fileobj
             # is non-blocking, so poll readiness before calling read().
             import select
@@ -7351,7 +7442,7 @@ class UpdatePanel(QWidget):
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(8)
         self._version = QLabel(
-            f"JARVIS {APP_RELEASE_VERSION}  ·  {RELEASE_CHANNEL} channel"
+            f"MIA {APP_RELEASE_VERSION}  ·  {RELEASE_CHANNEL} channel"
         )
         self._version.setStyleSheet(
             f"color:{C.TEXT}; background:transparent; font-weight:600;"
@@ -7370,11 +7461,11 @@ class UpdatePanel(QWidget):
         if platform_name == "Windows":
             package_instruction = (
                 "On Windows, download the latest Windows Installer (.exe), "
-                "close JARVIS, run the installer and install the new version."
+                "close MIA, run the installer and install the new version."
             )
         else:
             package_instruction = (
-                f"Download the release package built for {platform_name}, close JARVIS, "
+                f"Download the release package built for {platform_name}, close MIA, "
                 "then install or replace the application using that package's normal procedure."
             )
         user_data_path = _html.escape(str(PATHS.user_data_root))
@@ -7593,13 +7684,13 @@ class UpdatePanel(QWidget):
             QMessageBox.information(
                 self,
                 "Recording in progress",
-                "Stop and save the lecture recording before updating JARVIS.",
+                "Stop and save the lecture recording before updating MIA.",
             )
             return
         answer = QMessageBox.question(
             self,
-            "Restart JARVIS",
-            "JARVIS will close, install the verified update, and restart. Continue?",
+            "Restart MIA",
+            "MIA will close, install the verified update, and restart. Continue?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -7724,7 +7815,7 @@ class MainWindow(QMainWindow):
             if not self._language_missing
             else self._detect_ui_language()
         )
-        self._assistant_name: str = (_cfg.get("assistant_name") or "JARVIS").strip()
+        self._assistant_name: str = (_cfg.get("assistant_name") or "MIA").strip()
         _display = self._assistant_name.upper()
 
         # Chats live in user data, outside replaceable application files.
@@ -7792,7 +7883,7 @@ class MainWindow(QMainWindow):
         self.on_text_command = None
         self.on_plan_mode_change = None
         self.on_remote_clicked = None  # callable: () -> (url, key) | None
-        self.on_interrupt = None  # callable: () -> None — stop JARVIS mid-speech
+        self.on_interrupt = None  # callable: () -> None — stop MIA mid-speech
         self.on_voice_change = (
             None  # callable: () -> None — rebuild session with new voice
         )
@@ -7910,7 +8001,7 @@ class MainWindow(QMainWindow):
         # inventing a second mechanism means the avatar, the camera and a video
         # can never be on screen at once.
         self._video_split = False  # is the sound a separate stream?
-        self._video_auto_muted = False  # did JARVIS close the mic, or the user?
+        self._video_auto_muted = False  # did MIA close the mic, or the user?
         # A plain flag rather than reading the widget. video_is_playing() is
         # called from plugin threads, and reading a widget's state from one is
         # not something to rely on; an attribute is.
@@ -7943,7 +8034,7 @@ class MainWindow(QMainWindow):
             return b
 
         # Muted is the default and the button says so, because a soundtrack
-        # talking over JARVIS is the one way this feature could make the
+        # talking over MIA is the one way this feature could make the
         # assistant worse rather than better.
         self._video_mute_btn = _vid_btn("🔇  SOUND OFF")
         self._video_mute_btn.setText("SOUND OFF")
@@ -8314,7 +8405,7 @@ class MainWindow(QMainWindow):
         self._cam_preview = _CameraPreview(self.centralWidget())
 
         # A top-level tool window can follow the clipboard even while the main
-        # JARVIS window is behind another application.
+        # MIA window is behind another application.
         self._clipboard_panel = ClipboardPanel()
         self._clipboard_panel.action_requested.connect(self._on_clipboard_action)
         QApplication.clipboard().dataChanged.connect(self._on_clipboard_changed)
@@ -8395,7 +8486,7 @@ class MainWindow(QMainWindow):
             self,
             "Language saved",
             _translate(
-                "Language saved. Restart JARVIS to apply it throughout the interface.",
+                "Language saved. Restart MIA to apply it throughout the interface.",
                 self._ui_language,
             ),
         )
@@ -8436,7 +8527,7 @@ class MainWindow(QMainWindow):
             self,
             _translate("Language", language),
             _translate(
-                "Language saved. Restart JARVIS to apply it throughout the interface.",
+                "Language saved. Restart MIA to apply it throughout the interface.",
                 language,
             ),
         )
@@ -9029,7 +9120,7 @@ class MainWindow(QMainWindow):
     def _sync_mic_for_video(self) -> None:
         """Close the microphone while the video is making sound.
 
-        JARVIS subtracts its OWN output from the microphone — that is what
+        MIA subtracts its OWN output from the microphone — that is what
         core/echo.py does — but a video plays through a different output
         entirely, so the guard has never heard of it and the assistant answers
         the film. There is no arrangement in which an open microphone and a
@@ -9037,7 +9128,7 @@ class MainWindow(QMainWindow):
 
         So the microphone closes for exactly as long as the sound is on, and
         opens again by itself the moment it goes off or the video is closed.
-        Only if JARVIS closed it: a microphone the user muted themselves stays
+        Only if MIA closed it: a microphone the user muted themselves stays
         muted, and pressing the mute key during a video hands the decision back
         to them for good.
         """
@@ -9118,7 +9209,7 @@ class MainWindow(QMainWindow):
     @staticmethod
     def _build_jarvis_icon(out_path: Path) -> bool:
         """
-        Render a JARVIS arc-reactor icon at 4× resolution and downsample
+        Render a MIA arc-reactor icon at 4× resolution and downsample
         for crisp results at all sizes. Saves a multi-res .ico to out_path.
         Returns True on success.
         """
@@ -9241,7 +9332,7 @@ class MainWindow(QMainWindow):
             sc.TargetPath = target
             sc.Arguments = f'"{args}"'
             sc.WorkingDirectory = work_dir
-            sc.Description = "J.A.R.V.I.S AI Assistant"
+            sc.Description = "MIA AI Assistant"
             sc.IconLocation = icon_loc
             sc.save()
             return
@@ -9257,7 +9348,7 @@ class MainWindow(QMainWindow):
                 f'sc.TargetPath = "{target}"',
                 f'sc.Arguments = Chr(34) & "{args}" & Chr(34)',
                 f'sc.WorkingDirectory = "{work_dir}"',
-                'sc.Description = "J.A.R.V.I.S AI Assistant"',
+                'sc.Description = "MIA AI Assistant"',
                 f'sc.IconLocation = "{icon_loc}"',
                 "sc.Save",
             ]
@@ -9464,7 +9555,7 @@ class MainWindow(QMainWindow):
             if _os == "Windows":
                 pythonw = python.parent / "pythonw.exe"
                 target = str(pythonw if pythonw.exists() else python)
-                lnk = str(desktop / "J.A.R.V.I.S.lnk")
+                lnk = str(desktop / "MIA.lnk")
                 icon_loc = str(ico_path) if ico_path.exists() else f"{target},0"
                 self._create_lnk_windows(
                     lnk, target, str(script), str(script.parent), icon_loc
@@ -9472,7 +9563,7 @@ class MainWindow(QMainWindow):
 
             # ── macOS — proper .app bundle (no Terminal window) ───────────────
             elif _os == "Darwin":
-                app = desktop / "J.A.R.V.I.S.app"
+                app = desktop / "MIA.app"
                 mac_dir = app / "Contents" / "MacOS"
                 res_dir = app / "Contents" / "Resources"
                 mac_dir.mkdir(parents=True, exist_ok=True)
@@ -9480,7 +9571,7 @@ class MainWindow(QMainWindow):
 
                 # Launcher executable (bash — runs as background process,
                 # macOS does NOT open Terminal for executables inside .app bundles)
-                launcher = mac_dir / "JARVIS"
+                launcher = mac_dir / "MIA"
                 launcher.write_text(
                     "#!/usr/bin/env bash\n"
                     f'cd "{script.parent}"\n'
@@ -9499,10 +9590,10 @@ class MainWindow(QMainWindow):
                     '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
                     '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
                     '<plist version="1.0"><dict>\n'
-                    "  <key>CFBundleExecutable</key><string>JARVIS</string>\n"
+                    "  <key>CFBundleExecutable</key><string>MIA</string>\n"
                     "  <key>CFBundleIdentifier</key>"
                     "<string>com.jarvis.assistant</string>\n"
-                    "  <key>CFBundleName</key><string>J.A.R.V.I.S</string>\n"
+                    "  <key>CFBundleName</key><string>MIA</string>\n"
                     "  <key>CFBundlePackageType</key><string>APPL</string>\n"
                     "  <key>CFBundleVersion</key><string>1.0</string>\n"
                     "</dict></plist>\n"
@@ -9542,10 +9633,10 @@ class MainWindow(QMainWindow):
                         png_path = ico_path  # fallback to .ico
 
                 icon_line = f"Icon={png_path}\n" if png_path.exists() else ""
-                desk = desktop / "J.A.R.V.I.S.desktop"
+                desk = desktop / "MIA.desktop"
                 desk.write_text(
                     "[Desktop Entry]\n"
-                    "Name=J.A.R.V.I.S\n"
+                    "Name=MIA\n"
                     f"Exec={python} {script}\n"
                     f"Path={script.parent}\n"
                     "Type=Application\n"
@@ -9986,7 +10077,7 @@ class MainWindow(QMainWindow):
         brand.setSpacing(0)
         _disp = self._assistant_name.upper()
         header_name = (
-            "J.A.R.V.I.S" if _disp in ("JARVIS", "J.A.R.V.I.S") else _disp
+            "MIA" if _disp in ("MIA", "MIA") else _disp
         )
         self._title_lbl = QLabel(header_name)
         self._title_lbl.setObjectName("HeaderBrand")
@@ -10067,7 +10158,7 @@ class MainWindow(QMainWindow):
             for label, icon_name, tooltip, callback in (
                 ("Minimize", "window-minimize.svg", "Minimize window", self.showMinimized),
                 ("Maximize", "window-maximize.svg", "Maximize window", self._toggle_window_maximized),
-                ("Close", "close.svg", "Close JARVIS", self.close),
+                ("Close", "close.svg", "Close MIA", self.close),
             ):
                 button = QPushButton()
                 button.setIcon(QIcon(str(BASE_DIR / "assets" / "icons" / icon_name)))
@@ -10583,7 +10674,7 @@ class MainWindow(QMainWindow):
         empty_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         empty_title.setStyleSheet(f"color:{C.TEXT}; background:transparent;")
         empty_layout.addWidget(empty_title)
-        empty_note = QLabel(self._tr("Open a folder to browse and edit its files in JARVIS."))
+        empty_note = QLabel(self._tr("Open a folder to browse and edit its files in MIA."))
         empty_note.setWordWrap(True)
         empty_note.setAlignment(Qt.AlignmentFlag.AlignCenter)
         empty_note.setStyleSheet(f"color:{C.TEXT_DIM}; background:transparent;")
@@ -10787,7 +10878,7 @@ class MainWindow(QMainWindow):
         self._chat_view = _ChatBrowser()
         self._chat_view.setAccessibleName(self._tr("Conversation history"))
         self._chat_view.setAccessibleDescription(
-            self._tr("Messages from you and JARVIS. Use the composer below to send a message.")
+            self._tr("Messages from you and MIA. Use the composer below to send a message.")
         )
         self._chat_view.setOpenLinks(False)
         self._chat_view.setOpenExternalLinks(False)
@@ -10835,7 +10926,7 @@ class MainWindow(QMainWindow):
         from gui.panels.context import ContextPanel
 
         def _session_context_snapshot():
-            """Read live, non-secret state from the same services used by JARVIS."""
+            """Read live, non-secret state from the same services used by MIA."""
             from memory.config_manager import (
                 get_computer_access_settings,
                 get_computer_permissions,
@@ -11078,7 +11169,7 @@ class MainWindow(QMainWindow):
         self._reminders_refresh_timer.timeout.connect(self._refresh_reminders)
         self._reminders_refresh_timer.start()
         self._work_tabs.setTabToolTip(
-            2, self._tr("Background tasks managed by JARVIS Task Engine")
+            2, self._tr("Background tasks managed by MIA Task Engine")
         )
 
         self._log = LogWidget()
@@ -11511,7 +11602,7 @@ class MainWindow(QMainWindow):
 
         language_section = _section(
             "Language",
-            "Choose the language used by JARVIS panels. Restart to apply everywhere.",
+            "Choose the language used by MIA panels. Restart to apply everywhere.",
         )
         self._ui_language_combo = QComboBox()
         for code, name in LANGUAGES.items():
@@ -11573,7 +11664,7 @@ class MainWindow(QMainWindow):
         self._cursor_visible_check = QCheckBox(self._tr("Use custom system cursor"))
         self._cursor_visible_check.setChecked(cursor_cfg["cursor_visible"])
         self._cursor_visible_check.setToolTip(
-            self._tr("Replace the Windows pointer with the selected JARVIS style.")
+            self._tr("Replace the Windows pointer with the selected MIA style.")
         )
         for check in (self._cursor_enabled_check, self._cursor_visible_check):
             check.setFont(QFont(FONT_MONO, 8))
@@ -11820,7 +11911,7 @@ class MainWindow(QMainWindow):
         self._settings_center.activateWindow()
 
     def open_panel(self, panel: str, params: dict | None = None):
-        """Open a named JARVIS panel through the Settings Center routing."""
+        """Open a named MIA panel through the Settings Center routing."""
         panel = str(panel or "").strip().casefold()
         params = params or {}
         if panel in {"apps", "connected_apps"}:
@@ -11872,7 +11963,7 @@ class MainWindow(QMainWindow):
         shortcuts.add_row(
             SettingRow(
                 self._tr("Phone control"),
-                self._tr("Create a temporary link for controlling JARVIS from your phone."),
+                self._tr("Create a temporary link for controlling MIA from your phone."),
                 remote,
             )
         )
@@ -11882,7 +11973,7 @@ class MainWindow(QMainWindow):
         shortcuts.add_row(
             SettingRow(
                 self._tr("Desktop shortcut"),
-                self._tr("Add a JARVIS launch shortcut to your desktop."),
+                self._tr("Add a MIA launch shortcut to your desktop."),
                 desktop,
             )
         )
@@ -11894,7 +11985,7 @@ class MainWindow(QMainWindow):
         )
         language_routing = SettingsSection(
             "Typed request language",
-            "Detect the language of typed requests offline and guide JARVIS to reply in it. Spoken language recognition remains automatic.",
+            "Detect the language of typed requests offline and guide MIA to reply in it. Spoken language recognition remains automatic.",
         )
         typed_language = QCheckBox(self._tr("Automatically detect typed language"))
         typed_language.setObjectName("typed_language_detection")
@@ -11916,7 +12007,7 @@ class MainWindow(QMainWindow):
 
         config = _read_full_config()
         return AssistantIdentityPage(
-            assistant_name=config.get("assistant_name", "JARVIS") or "JARVIS",
+            assistant_name=config.get("assistant_name", "MIA") or "MIA",
             user_name=config.get("user_name", "") or "",
             voice=config.get("voice_name", DEFAULT_VOICE) or DEFAULT_VOICE,
             voices=AVAILABLE_VOICES,
@@ -11958,7 +12049,7 @@ class MainWindow(QMainWindow):
         proactive.setChecked(get_proactive_audio_enabled())
         section.add_row(SettingRow(
             "Proactive audio",
-            "Allow the model to decide when speech in the room is not addressed to JARVIS.",
+            "Allow the model to decide when speech in the room is not addressed to MIA.",
             proactive,
         ))
 
@@ -11994,7 +12085,7 @@ class MainWindow(QMainWindow):
         silence.setCurrentIndex(max(0, silence.findData(tuning["silence_ms"])))
         section.add_row(SettingRow(
             "Silence duration",
-            "Pause required before JARVIS considers your turn complete.",
+            "Pause required before MIA considers your turn complete.",
             silence,
         ))
         prefix = QComboBox()
@@ -12174,7 +12265,7 @@ class MainWindow(QMainWindow):
         from memory.config_manager import get_ui_opacity
 
         panel = CustomizeOverlay(
-            cfg.get("assistant_name", "JARVIS") or "JARVIS",
+            cfg.get("assistant_name", "MIA") or "MIA",
             cfg.get("user_name", ""),
             cfg.get("ui_color", "") or DEFAULT_UI_COLOR,
             cfg.get("voice_name", ""),
@@ -12190,7 +12281,7 @@ class MainWindow(QMainWindow):
 
         return self._embed_settings_panels((
             "Personalization",
-            "Set the JARVIS accent and window opacity. Identity and voice live in their own settings category.",
+            "Set the MIA accent and window opacity. Identity and voice live in their own settings category.",
             panel,
         ))
 
@@ -12203,7 +12294,7 @@ class MainWindow(QMainWindow):
             )
         except Exception as exc:
             panel = QLabel(
-                self._tr("Connected Apps is unavailable. JARVIS core and other settings remain operational.")
+                self._tr("Connected Apps is unavailable. MIA core and other settings remain operational.")
                 + f"\\n\\n{type(exc).__name__}: {exc}"
             )
             panel.setWordWrap(True)
@@ -12251,7 +12342,7 @@ class MainWindow(QMainWindow):
 
         section = SettingsSection(
             "Optional plugin subsystem",
-            "Plugins extend JARVIS but are not required for core operation. Changes to this switch require restarting JARVIS.",
+            "Plugins extend MIA but are not required for core operation. Changes to this switch require restarting MIA.",
         )
         toggle = QCheckBox(self._tr("Enable plugin system"))
         toggle.setObjectName("plugins_system_enabled")
@@ -12286,7 +12377,7 @@ class MainWindow(QMainWindow):
     def _build_memory_settings_page(self):
         return self._embed_settings_panels((
             "Saved facts",
-            "Review facts JARVIS has saved. Conversation history is managed separately in Conversations.",
+            "Review facts MIA has saved. Conversation history is managed separately in Conversations.",
             MemoryOverlay(embedded=True),
         ))
 
@@ -12294,7 +12385,7 @@ class MainWindow(QMainWindow):
         panel = self._update_panel
         return self._embed_settings_panels((
             "Updates and maintenance",
-            "Check releases and choose how JARVIS handles updates.",
+            "Check releases and choose how MIA handles updates.",
             panel,
             True,
         ))
@@ -12337,7 +12428,7 @@ class MainWindow(QMainWindow):
 
         behavior = SettingsSection(
             "Cursor assistant",
-            "Choose whether JARVIS quick actions follow the cursor and which pointer style to use.",
+            "Choose whether MIA quick actions follow the cursor and which pointer style to use.",
         )
         enabled = QCheckBox(self._tr("Enabled"))
         enabled.setObjectName("cursor_quick_actions_enabled")
@@ -12349,7 +12440,7 @@ class MainWindow(QMainWindow):
             "Quick actions", "Show the compact action menu when its shortcut is pressed.", enabled
         ))
         behavior.add_row(SettingRow(
-            "Custom pointer", "Apply the selected JARVIS pointer to the operating system.", visible
+            "Custom pointer", "Apply the selected MIA pointer to the operating system.", visible
         ))
         layout.addWidget(behavior)
 
@@ -12380,12 +12471,12 @@ class MainWindow(QMainWindow):
             region_hotkey.addItem(value, value)
         region_hotkey.setCurrentIndex(max(0, region_hotkey.findData(config["region_hotkey"])))
         shortcuts.add_row(SettingRow("Quick menu", "Open cursor actions.", menu_hotkey))
-        shortcuts.add_row(SettingRow("Select area", "Capture a screen region for JARVIS.", region_hotkey))
+        shortcuts.add_row(SettingRow("Select area", "Capture a screen region for MIA.", region_hotkey))
         layout.addWidget(shortcuts)
 
         actions = SettingsSection("Quick menu actions", "Choose which actions appear in the cursor menu.")
         action_names = {
-            "microphone": "Microphone", "ask": "Ask JARVIS", "attach": "Attach file",
+            "microphone": "Microphone", "ask": "Ask MIA", "attach": "Attach file",
             "summarize": "Summarize", "explain": "Explain", "translate": "Translate",
             "fix": "Fix text", "screen": "Select screen area", "interrupt": "Interrupt",
             "settings": "Open settings",
@@ -12450,12 +12541,12 @@ class MainWindow(QMainWindow):
         current = get_computer_permissions()
         safety = get_computer_safety_settings()
         labels = {
-            "observe_screen": ("Screen observation", "Allow screen capture only when you ask JARVIS to inspect the screen."),
-            "find_elements": ("Find interface elements", "Allow JARVIS to identify visible controls before acting."),
+            "observe_screen": ("Screen observation", "Allow screen capture only when you ask MIA to inspect the screen."),
+            "find_elements": ("Find interface elements", "Allow MIA to identify visible controls before acting."),
             "move_mouse": ("Move and scroll", "Allow pointer movement and scrolling when requested."),
-            "click": ("Click and drag", "Allow JARVIS to click, drag, or press visible controls."),
-            "type": ("Keyboard input", "Allow JARVIS to type text or use keyboard shortcuts."),
-            "clipboard": ("Clipboard access", "Allow JARVIS to read or replace clipboard contents."),
+            "click": ("Click and drag", "Allow MIA to click, drag, or press visible controls."),
+            "type": ("Keyboard input", "Allow MIA to type text or use keyboard shortcuts."),
+            "clipboard": ("Clipboard access", "Allow MIA to read or replace clipboard contents."),
         }
         mode_section = SettingsSection(
             "Assistant mode",
@@ -12486,7 +12577,7 @@ class MainWindow(QMainWindow):
 
         access_section = SettingsSection(
             "Agent access level",
-            "Choose how JARVIS handles actions in Agent mode. Dangerous actions always keep a separate confirmation.",
+            "Choose how MIA handles actions in Agent mode. Dangerous actions always keep a separate confirmation.",
         )
         self._computer_access_combo = QComboBox()
         self._computer_access_combo.addItem("Ask for approval", "ask")
@@ -12571,10 +12662,10 @@ class MainWindow(QMainWindow):
             "These actions are never covered by automatic approval or Full access.",
         )
         for title, description in (
-            ("Restart or shut down", "Unsaved work may be lost; JARVIS waits for your confirmation."),
-            ("Change Wi-Fi", "This can disconnect JARVIS from its live service."),
-            ("Close an application", "JARVIS asks before closing an app and never force-kills it."),
-            ("Delete a file", "The item is moved to Trash, and JARVIS asks before proceeding."),
+            ("Restart or shut down", "Unsaved work may be lost; MIA waits for your confirmation."),
+            ("Change Wi-Fi", "This can disconnect MIA from its live service."),
+            ("Close an application", "MIA asks before closing an app and never force-kills it."),
+            ("Delete a file", "The item is moved to Trash, and MIA asks before proceeding."),
             ("Send an external message", "Review the recipient and message; confirmation is always required."),
         ):
             warning = QLabel("CONFIRM")
@@ -12596,7 +12687,7 @@ class MainWindow(QMainWindow):
         )
         safeguards.add_row(SettingRow(
             "Microphone during screen actions",
-            "Pause microphone streaming and local wake-word input while JARVIS inspects or controls the screen.",
+            "Pause microphone streaming and local wake-word input while MIA inspects or controls the screen.",
             self._microphone_screen_actions_check,
         ))
 
@@ -12608,7 +12699,7 @@ class MainWindow(QMainWindow):
         )
         safeguards.add_row(SettingRow(
             "Per-application rules",
-            "Restrict which foreground or explicitly named applications JARVIS may inspect or control.",
+            "Restrict which foreground or explicitly named applications MIA may inspect or control.",
             self._application_rules_enabled_check,
         ))
 
@@ -12644,7 +12735,7 @@ class MainWindow(QMainWindow):
 
         authentication = SettingsSection(
             "Authentication integration",
-            "JARVIS receives its lock verifier from the host application or an installed integration.",
+            "MIA receives its lock verifier from the host application or an installed integration.",
         )
         authentication_note = QLabel(
             self._tr(
@@ -12678,7 +12769,7 @@ class MainWindow(QMainWindow):
                 self,
                 self._tr("Enable full access?"),
                 self._tr(
-                    "This grants JARVIS screen, pointer, click, keyboard, and clipboard access. "
+                    "This grants MIA screen, pointer, click, keyboard, and clipboard access. "
                     "High-impact actions still require confirmation. Continue?"
                 ),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
@@ -12775,7 +12866,7 @@ class MainWindow(QMainWindow):
 
         project = SettingsSection(
             "Project workspace",
-            "Choose the folder JARVIS uses for project files, generated projects and new terminal sessions.",
+            "Choose the folder MIA uses for project files, generated projects and new terminal sessions.",
         )
         self._workspace_settings_path = QLabel(
             get_workspace_path() or "No project folder selected"
@@ -12813,7 +12904,7 @@ class MainWindow(QMainWindow):
         )
         open_mode = QComboBox()
         open_mode.setObjectName("project_open_mode")
-        open_mode.addItem(self._tr("Inside JARVIS editor"), "jarvis")
+        open_mode.addItem(self._tr("Inside MIA editor"), "jarvis")
         open_mode.addItem(self._tr("With the system default app"), "external")
         open_mode.setCurrentIndex(
             max(0, open_mode.findData(get_project_open_mode()))
@@ -12990,7 +13081,7 @@ class MainWindow(QMainWindow):
 
         workspace = get_workspace_path() or "not configured"
         return "\n".join((
-            f"JARVIS version: {APP_VERSION}",
+            f"MIA version: {APP_VERSION}",
             f"Platform: {_OS} {platform.release()}",
             f"Python: {platform.python_implementation()} {platform.python_version()}",
             f"Python executable: {sys.executable}",
@@ -13024,7 +13115,7 @@ class MainWindow(QMainWindow):
 
         developer = SettingsSection(
             "Developer mode",
-            "Optional tools for debugging and testing JARVIS. Enabling this mode mirrors detailed activity to the terminal; prompts, file paths and command output may be sensitive.",
+            "Optional tools for debugging and testing MIA. Enabling this mode mirrors detailed activity to the terminal; prompts, file paths and command output may be sensitive.",
         )
         self._development_mode_check = QCheckBox(self._tr("Enable developer mode"))
         self._development_mode_check.setObjectName("developer_mode")
@@ -13035,7 +13126,7 @@ class MainWindow(QMainWindow):
         developer.add_row(
             SettingRow(
                 self._tr("Developer mode"),
-                self._tr("JARVIS asks for confirmation before enabling it. You can turn it off at any time."),
+                self._tr("MIA asks for confirmation before enabling it. You can turn it off at any time."),
                 self._development_mode_check,
             )
         )
@@ -13261,7 +13352,7 @@ class MainWindow(QMainWindow):
         QMessageBox.information(
             self,
             "Security & Access",
-            "JARVIS currently receives the lock verifier from its caller. Passcode management, face enrollment, and camera selection are not owned by the settings UI.",
+            "MIA currently receives the lock verifier from its caller. Passcode management, face enrollment, and camera selection are not owned by the settings UI.",
         )
 
     def _toggle_drawer(self, checked: bool):
@@ -13533,11 +13624,11 @@ body{background:__DARK__}#terminal{box-sizing:border-box;padding:6px 8px;backgro
 </head><body><div id="terminal"></div>
 <script>
 window.onerror=function(message,source,line,column,error){
- console.error('[JARVIS terminal frontend]',message,source,line,column,error||'');
+ console.error('[MIA terminal frontend]',message,source,line,column,error||'');
  return false;
 };
 window.addEventListener('unhandledrejection',event=>{
- console.error('[JARVIS terminal frontend promise]',event.reason);
+ console.error('[MIA terminal frontend promise]',event.reason);
 });
 </script>
 <script src="xterm.js"></script><script src="qrc:///qtwebchannel/qwebchannel.js"></script>
@@ -13844,7 +13935,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
             if size > 2_000_000:
                 self._offer_external_project_file(
                     path,
-                    self._tr("This file is larger than JARVIS editor's 2 MB text limit."),
+                    self._tr("This file is larger than MIA editor's 2 MB text limit."),
                 )
                 return
         except (OSError, RuntimeError) as exc:
@@ -13989,7 +14080,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
     def _offer_external_project_file(self, path: Path, reason: str):
         choice = QMessageBox.question(
             self,
-            self._tr("Open outside JARVIS?"),
+            self._tr("Open outside MIA?"),
             f"{reason}\n\n{self._tr('Open this file with its default app?')}",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.Yes,
@@ -14236,7 +14327,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         QTimer.singleShot(0, session.view.setFocus)
 
     def _restart_terminal(self):
-        """Restart the active shell without restarting the JARVIS application."""
+        """Restart the active shell without restarting the MIA application."""
         session = self._active_terminal_session()
         if session is None:
             return
@@ -14697,7 +14788,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         layout = QVBoxLayout(dialog)
         layout.setContentsMargins(18, 16, 18, 14)
         layout.setSpacing(10)
-        title = QLabel(self._tr("What should JARVIS help you accomplish?"))
+        title = QLabel(self._tr("What should MIA help you accomplish?"))
         title.setFont(QFont(FONT_UI, 11, QFont.Weight.DemiBold))
         layout.addWidget(title)
         editor = QPlainTextEdit()
@@ -14784,7 +14875,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         self._refresh_composer_context()
         self._refresh_access_status()
         self._append_activity(
-            "SYS: Plan mode enabled — JARVIS will prepare steps without running tools."
+            "SYS: Plan mode enabled — MIA will prepare steps without running tools."
             if enabled
             else "SYS: Plan mode disabled."
         )
@@ -15674,7 +15765,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
     # while translating the tag would mean a table per language, which is worse.
     # A shape carries it in every language, and shape plus colour still reads
     # for someone who cannot separate red from amber. What the marks mean
-    # arrives the way everything else does: JARVIS says it out loud.
+    # arrives the way everything else does: MIA says it out loud.
     _REVIEW_MARKS = {
         "serious": ("RED", "▲"),
         "caution": ("ACC2", "●"),
@@ -15767,7 +15858,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
     # An interactive twin of the content panel. The plugin only ever hands over
     # questions; everything about asking, marking and reporting happens here,
     # and the finished result is pushed back into the conversation the same way
-    # a dropped file is — as a message JARVIS reads and responds to. That keeps
+    # a dropped file is — as a message MIA reads and responds to. That keeps
     # the tool call short (it returns the moment the board is up) and leaves the
     # talking to the assistant, in the user's own language.
 
@@ -15986,7 +16077,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         elif verdict is False:
             mark, colour = "✕  " + str(q.get("answer", "")), C.RED
         else:
-            # Open answers and near-miss gap-fills are JARVIS's to judge. Saying
+            # Open answers and near-miss gap-fills are MIA's to judge. Saying
             # so is honest; marking it wrong here would be a guess.
             mark, colour = "…  noted — I'll go over this one with you", C.ACC2
         note = q.get("note") or ""
@@ -16021,7 +16112,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
 
         self._log.append_log(f"QUIZ: {topic or 'quiz'} — {right}/{total} correct")
 
-        # Hand it back to JARVIS as a message, not as a tool return: the tool
+        # Hand it back to MIA as a message, not as a tool return: the tool
         # call ended minutes ago. This is the same channel a dropped file uses.
         lines = [
             f"[QUIZ_DONE] topic={topic or 'general'} | "
@@ -16586,7 +16677,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         identity_preferences: dict | None = None,
     ):
         """Persist identity preferences first, then update the live interface."""
-        assistant_name = name.strip() or "JARVIS"
+        assistant_name = name.strip() or "MIA"
         user_name = user_name.strip()
         ui_opacity = max(60, min(100, int(ui_opacity)))
         color = (ui_color or "").strip().lower()
@@ -16626,7 +16717,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         display = assistant_name.upper()
         self.setWindowTitle(f"{display} — {APP_VERSION}")
         header_name = (
-            "J.A.R.V.I.S" if display in ("JARVIS", "J.A.R.V.I.S") else display
+            "MIA" if display in ("MIA", "MIA") else display
         )
         self._title_lbl.setText(header_name)
         self._title_lbl.setToolTip(header_name)
@@ -16931,7 +17022,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         self._set_muted(not self._muted)
 
     def _toggle_lecture_recording(self):
-        """Record an independent lecture stream; it does not alter JARVIS's mic."""
+        """Record an independent lecture stream; it does not alter MIA's mic."""
         if self._lecture_recorder is not None and self._lecture_recorder.recording:
             recorder = self._lecture_recorder
             path = recorder.stop()
@@ -17260,7 +17351,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
                     "Developer Mode mirrors detailed activity to the terminal. "
                     "Logs may contain prompts, file paths, command output or other "
                     "sensitive operational context. Enable it only while debugging "
-                    "or developing JARVIS. Continue?"
+                    "or developing MIA. Continue?"
                 ),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
                 QMessageBox.StandardButton.Cancel,
@@ -17442,7 +17533,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
             if result:
                 answer, answer_color = result, C.TEXT
             elif status == "PENDING":
-                answer, answer_color = "Waiting for JARVIS...", C.TEXT_DIM
+                answer, answer_color = "Waiting for MIA...", C.TEXT_DIM
             else:
                 answer, answer_color = "No response recorded.", C.MUTED_C
             response_stamp = str(row.get("response_time") or row.get("time") or "")
@@ -17462,7 +17553,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
                 f'</td></tr></table></td></tr><tr><td height="5"></td></tr>'
                 f'<tr><td align="left"><table width="96%" cellspacing="0" cellpadding="0">'
                 f'<tr><td style="padding:3px 8px 1px 8px;background:transparent;">'
-                f'<div style="color:{C.PRI};font-size:8pt;font-weight:bold;margin-bottom:3px;">JARVIS'
+                f'<div style="color:{C.PRI};font-size:8pt;font-weight:bold;margin-bottom:3px;">MIA'
                 f'{(" · " + status_label) if status_label else ""}</div>'
                 f'<div style="color:{answer_color};font-size:10pt;line-height:1.4;">{answer}</div>'
                 f'<div style="margin-top:3px;"><a href="copy-answer:{turn_id}" title="Copy response · {stamp_title}" '
@@ -17475,7 +17566,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         if not cards:
             empty_title = _html.escape(self._tr("No messages yet"))
             empty_hint = _html.escape(
-                self._tr("Send a message to start a conversation with JARVIS.")
+                self._tr("Send a message to start a conversation with MIA.")
             )
             empty_note = _html.escape(
                 self._tr("Previous conversations and saved memories are unchanged.")
@@ -17941,7 +18032,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
             QMessageBox.warning(
                 self,
                 self._tr("Setup"),
-                self._tr("A Gemini API key is required to start JARVIS."),
+                self._tr("A Gemini API key is required to start MIA."),
             )
             return
 
@@ -18118,7 +18209,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         self._ready = True
         self._apply_state("LISTENING")
         self._assistant_name = (
-            _read_full_config().get("assistant_name", "JARVIS") or "JARVIS"
+            _read_full_config().get("assistant_name", "MIA") or "MIA"
         )
         self._log.append_log(
             f"SYS: Initialised. OS={detected_os.upper()}. "
@@ -18207,7 +18298,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
 
         super().closeEvent(event)
 
-        # Closing the main JARVIS window means the application should exit.
+        # Closing the main MIA window means the application should exit.
         # Do not leave the Qt event loop alive because of auxiliary windows.
         if event.isAccepted():
             app = QApplication.instance()
@@ -18233,7 +18324,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
                     event.ignore()
 
         dialog = _LockDialog(self)
-        dialog.setWindowTitle("JARVIS — Locked")
+        dialog.setWindowTitle("MIA — Locked")
         flags = Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint
         if mode == "system" or platform.system() == "Windows":
             flags |= Qt.WindowType.WindowStaysOnTopHint
@@ -18260,7 +18351,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
         card_layout = QVBoxLayout(card)
         card_layout.setContentsMargins(36, 34, 36, 30)
         card_layout.setSpacing(16)
-        brand = QLabel("J.A.R.V.I.S.")
+        brand = QLabel("MIA.")
         brand.setAlignment(Qt.AlignmentFlag.AlignCenter)
         brand.setStyleSheet(f"color: {C.PRI}; font-size: 13px; font-weight: bold; letter-spacing: 2px;")
         card_layout.addWidget(brand)
@@ -18359,7 +18450,7 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
             face_btn.clicked.connect(attempt_face)
         dialog.setMinimumSize(520, 250)
         self._auth_lock_dialog = dialog
-        # Keep the login overlay inside JARVIS. Do not install system-wide
+        # Keep the login overlay inside MIA. Do not install system-wide
         # keyboard hooks or change Windows touchpad settings from this app.
         if mode == "system" or platform.system() == "Windows":
             dialog.showFullScreen()
@@ -18801,7 +18892,7 @@ class JarvisUI:
 
     def push_visemes(self, frames, hop: float, at: float) -> None:
         """Thread-safe: post a schedule of (level, openness, width) mouth frames
-        for JARVIS's own speech. `at` is the wall-clock time the batch begins to
+        for MIA's own speech. `at` is the wall-clock time the batch begins to
         sound, not the time of the call. See HudCanvas.push_visemes()."""
         try:
             self._win.hud.push_visemes(frames, hop, at)
@@ -19034,7 +19125,7 @@ class JarvisUI:
 
         `grade(question, given)` decides each answer — the plugin supplies it so
         the marking rules live with the questions rather than being duplicated
-        here. Returning None from it means "JARVIS should judge this one", which
+        here. Returning None from it means "MIA should judge this one", which
         is how open answers and near-miss gap-fills are handled.
 
         Returns immediately: the user answers at their own pace and the finished
@@ -19098,7 +19189,7 @@ class JarvisUI:
         together and kept in step.
 
         Muted by default, and that is a decision rather than a default: a
-        soundtrack talking over JARVIS is the one way this could make the
+        soundtrack talking over MIA is the one way this could make the
         assistant worse. The user turns sound on from the header button or by
         asking, and closes it the same two ways.
         """

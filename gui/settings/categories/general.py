@@ -37,34 +37,34 @@ class GeneralSettingsPage(QWidget):
         basics = SettingsSection("Application behavior", "Startup and everyday application preferences.")
         layout.addWidget(basics)
         self._add_toggle(
-            basics, "Auto-start", "Launch JARVIS when you sign in to this computer.", "autostart", "autostart"
+            basics, "Auto-start", "Launch MIA when you sign in to this computer.", "autostart", "autostart"
         )
         self._add_toggle(
             basics, "Morning brief", "Enable the scheduled daily brief.", "morning_brief", "morning_brief"
         )
         self._add_toggle(
-            basics, "Fullscreen", "Use the full screen for the JARVIS workspace. Shortcut: F11.", "fullscreen", "fullscreen"
+            basics, "Fullscreen", "Use the full screen for the MIA workspace. Shortcut: F11.", "fullscreen", "fullscreen"
         )
 
-        language = SettingsSection("Language", "The interface language applies across JARVIS panels after restart.")
+        language = SettingsSection("Language", "The interface language applies across MIA panels after restart.")
         self.language_combo = QComboBox()
         self.language_combo.setObjectName("app_language")
         self.language_combo.setAccessibleName("Interface language")
-        self.language_combo.setAccessibleDescription("Choose the interface language. Restart JARVIS to apply it throughout the interface.")
+        self.language_combo.setAccessibleDescription("Choose the interface language. Restart MIA to apply it throughout the interface.")
         for code, name in languages.items():
             self.language_combo.addItem(name, code)
         self.language_combo.currentIndexChanged.connect(language_changed)
         language.add_row(
             SettingRow(
                 "Interface language",
-                "Choose a supported language. Restart JARVIS to apply it throughout the interface.",
+                "Choose a supported language. Restart MIA to apply it throughout the interface.",
                 self.language_combo,
             )
         )
         self._current_language = current_language
         layout.addWidget(language)
 
-        shortcuts = SettingsSection("Keyboard shortcuts", "Available throughout the main JARVIS window.")
+        shortcuts = SettingsSection("Keyboard shortcuts", "Available throughout the main MIA window.")
         for name, shortcut in (("Mute microphone", "F4"), ("Fullscreen", "F11"), ("Interrupt response", "Esc"), ("Command palette", "Ctrl+K")):
             value = QLabel(shortcut)
             value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)

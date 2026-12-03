@@ -1,5 +1,5 @@
 """
-JARVIS action — open an application, and know whether it actually opened.
+MIA action — open an application, and know whether it actually opened.
 
 WHAT WAS WRONG WITH THIS FILE
     It answered "Opened Spotify." whenever its launcher returned True, and on
@@ -269,7 +269,7 @@ def _launch_and_verify(
 
         appeared = appidentity.wait_for_launch(spoken, before, timeout=_LAUNCH_TIMEOUT)
         if appeared is not None:
-            _log(player, f"JARVIS: {appeared.label} is open.")
+            _log(player, f"MIA: {appeared.label} is open.")
             return
 
         if not requested:
@@ -285,7 +285,7 @@ def _launch_and_verify(
                 f"installed under that name"
             )
 
-        _log(player, f"JARVIS: {trouble}")
+        _log(player, f"MIA: {trouble}")
         _say(
             player,
             "Tell the user, in one short sentence in their own " f"language: {trouble}",
@@ -357,7 +357,7 @@ def open_app(parameters=None, response=None, player=None, session_memory=None) -
         # running Store app, and that is the path that ends up serving them.
         for candidate in existing[:8]:
             if appidentity.focus(candidate):
-                _log(player, f"JARVIS: {candidate.label} brought to the front.")
+                _log(player, f"MIA: {candidate.label} brought to the front.")
                 return outcome.done(
                     "open_app",
                     app=spoken,
@@ -374,7 +374,7 @@ def open_app(parameters=None, response=None, player=None, session_memory=None) -
 
     launcher_name = appidentity.launcher_name(spoken)
     before = appidentity.snapshot()
-    _log(player, f"JARVIS: Opening {spoken}…")
+    _log(player, f"MIA: Opening {spoken}…")
 
     threading.Thread(
         target=_launch_and_verify,

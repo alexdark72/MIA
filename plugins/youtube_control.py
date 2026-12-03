@@ -1,11 +1,11 @@
 # ==============================================================================
-# JARVIS Plugin: YouTube Controller
+# MIA Plugin: YouTube Controller
 # Brand: Gemind
 # License: MIT License
 # ==============================================================================
 
 """
-JARVIS plugin — YouTube Controller (Keybind-driven, zero-token).
+MIA plugin — YouTube Controller (Keybind-driven, zero-token).
 
 Controls an active YouTube tab or browser window using native YouTube
 keyboard shortcuts and Windows automation — zero Gemini API calls,
@@ -372,7 +372,7 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
 
     if player:
         try:
-            player.write_log(f"JARVIS: {result_text}")
+            player.write_log(f"MIA: {result_text}")
             player.show_content("▶️ YOUTUBE", result_text)
         except Exception:
             pass

@@ -2,14 +2,14 @@
 Plugin — Gmail control.
 
 "Read me my new emails", "any unread from my boss?", "reply to Ayşe saying I'll
-be there at five", "draft an email to the team about tomorrow's demo". JARVIS
+be there at five", "draft an email to the team about tomorrow's demo". MIA
 checks, reads, searches, sends and drafts Gmail by voice.
 
 FOR EVERYONE, not one inbox: there are no account details in this file. Each
 user connects THEIR OWN Google account in the ⚙ plugin-settings tab (enter an
 OAuth Client ID/Secret, press AUTHORIZE — the browser consent screen is where
 they pick which Gmail account). Cross-OS and every-language: spoken lines are
-English directives that JARVIS re-speaks in the user's language; email content
+English directives that MIA re-speaks in the user's language; email content
 stays in whatever language it was written.
 
 Requires:  pip install google-api-python-client google-auth-oauthlib

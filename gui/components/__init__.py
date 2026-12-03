@@ -1,4 +1,4 @@
-"""Reusable native Qt controls for the JARVIS desktop UI.
+"""Reusable native Qt controls for the MIA desktop UI.
 
 ``inputs``   chat composer with file-drop and image-paste support
 ``settings`` labelled rows and sections for the settings experience

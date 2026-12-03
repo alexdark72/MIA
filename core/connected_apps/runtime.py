@@ -1,4 +1,4 @@
-"""Optional MCP runtime isolated from JARVIS' Qt/UI thread."""
+"""Optional MCP runtime isolated from MIA' Qt/UI thread."""
 from __future__ import annotations
 
 import asyncio

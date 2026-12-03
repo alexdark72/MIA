@@ -1,4 +1,4 @@
-"""Privacy-preserving presence state machine for JARVIS.
+"""Privacy-preserving presence state machine for MIA.
 
 This module deliberately does not use a camera or record input. OS idle/lock
 readings are optional; unknown readings never imply that the user is away.
@@ -290,7 +290,7 @@ def set_presence_runtime(instance) -> None:
 
 
 def get_presence_runtime():
-    """Return the currently active Presence instance, if JARVIS is running."""
+    """Return the currently active Presence instance, if MIA is running."""
     with _presence_runtime_lock:
         return _presence_runtime
 

@@ -1,5 +1,5 @@
 """
-Build guide — show JARVIS the parts in your hands and it shows you what they
+Build guide — show MIA the parts in your hands and it shows you what they
 are, how they go together and what is wrong: a connection diagram, or your own
 photo marked up, with numbered steps beside it.
 
@@ -191,7 +191,7 @@ def _log(player, text: str) -> None:
     _print(text)
     if player:
         try:
-            player.write_log(f"JARVIS: {text}")
+            player.write_log(f"MIA: {text}")
         except Exception:
             pass
 

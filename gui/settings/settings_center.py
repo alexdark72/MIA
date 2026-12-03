@@ -80,7 +80,7 @@ def _center_style(glass_opacity: int = 100) -> str:
 
 
 class _SettingsTitleBar(QFrame):
-    """Small draggable JARVIS title bar for the frameless settings window."""
+    """Small draggable MIA title bar for the frameless settings window."""
 
     def __init__(self, owner: "SettingsCenter"):
         super().__init__(owner)
@@ -124,7 +124,7 @@ class SettingsCenter(QDialog):
         super().__init__(parent)
         self.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
         self.setObjectName("SettingsCenter")
-        self.setWindowTitle("JARVIS Settings")
+        self.setWindowTitle("MIA Settings")
         self.setWindowModality(Qt.WindowModality.NonModal)
         # Keep the frameless dialog opaque at the native-window level.
         # WA_TranslucentBackground leaves an unpainted client surface on some
@@ -158,7 +158,7 @@ class SettingsCenter(QDialog):
         title_bar.setObjectName("SettingsTitleBar")
         title_layout = QHBoxLayout(title_bar)
         title_layout.setContentsMargins(Space.MD, 0, Space.SM, 0)
-        title = QLabel("JARVIS  /  SETTINGS")
+        title = QLabel("MIA  /  SETTINGS")
         title.setObjectName("SettingsWindowTitle")
         title.setFont(ui_font(TypeScale.SECTION, QFont.Weight.DemiBold))
         title_layout.addWidget(title)
@@ -313,7 +313,7 @@ class SettingsCenter(QDialog):
                     section.add_row(
                         SettingRow(
                             label,
-                            "Opens the existing JARVIS control and keeps its current save behavior.",
+                            "Opens the existing MIA control and keeps its current save behavior.",
                             button,
                         )
                     )
@@ -618,7 +618,7 @@ class SettingsCenter(QDialog):
             )
 
     def _sync_theme_palette(self) -> None:
-        """Keep the native dialog surface in sync with the active JARVIS theme."""
+        """Keep the native dialog surface in sync with the active MIA theme."""
         palette = self.palette()
         for role, color in (
             (QPalette.ColorRole.Window, C.BG),

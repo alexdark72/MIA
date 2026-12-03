@@ -211,7 +211,7 @@ class FakeTTS:
 class Cfg:
     """Stands in for the LiveConnectConfig main.py builds."""
 
-    system_instruction = "You are JARVIS."
+    system_instruction = "You are MIA."
     tools = [
         {
             "function_declarations": [

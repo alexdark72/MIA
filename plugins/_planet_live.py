@@ -10,7 +10,7 @@ opened — nothing here costs anything at start-up.
                     its curve fills the screen and becomes a map, down to streets
     double-click    zoom in there (right double-click: out)
     arrows, + / -   the same from the keyboard; Home = your location (Esc is left to
-                    JARVIS, where it stops the voice; the × button closes the view)
+                    MIA, where it stops the voice; the × button closes the view)
     hover, click    a card for any quake, disaster, aircraft or the ISS; a click
                     flies there
     buttons         zoom, home, dark/satellite, one switch per layer, close
@@ -39,12 +39,12 @@ WHY IT IS FAST
 WHY IT IS NOT A QOpenGLWidget
     It was, first. Putting a QOpenGLWidget into a window makes Qt switch that
     whole window to OpenGL composition, which recreates the native window: the
-    user saw JARVIS close and reopen, and full screen went black for a moment.
+    user saw MIA close and reopen, and full screen went black for a moment.
     So the shader draws into an offscreen framebuffer of its own context and
-    the picture is handed to an ordinary widget — JARVIS's window never
+    the picture is handed to an ordinary widget — MIA's window never
     changes, and the view fades in over the HUD instead of replacing it.
 
-NEVER TAKES JARVIS DOWN
+NEVER TAKES MIA DOWN
     PyQt6 ends the process on an exception escaping a Qt callback. Every paint,
     input and timer handler here catches everything and logs it once.
 

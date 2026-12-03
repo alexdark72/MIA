@@ -1,6 +1,6 @@
 # Connected Apps
 
-JARVIS Connected Apps has two separate integration layers:
+MIA Connected Apps has two separate integration layers:
 
 - **Native Apps**: first-party adapters with curated API operations and stable AI tool schemas.
 - **MCP Servers**: developer integrations using STDIO, Streamable HTTP, SSE, MCP OAuth and catalog templates.
@@ -41,13 +41,13 @@ GitHub credentials are stored through the Connected Apps credential store. API r
 
 ### OAuth setup
 
-GitHub OAuth Apps require a registered OAuth Client ID and Client Secret. JARVIS cannot ship a shared secret safely in a desktop application. Create a GitHub OAuth App and use the OAuth button in Connected Apps to authorize it. The callback uses a loopback listener and PKCE/state validation. The user may alternatively use a fine-grained Personal Access Token if OAuth app setup is not desired.
+GitHub OAuth Apps require a registered OAuth Client ID and Client Secret. MIA cannot ship a shared secret safely in a desktop application. Create a GitHub OAuth App and use the OAuth button in Connected Apps to authorize it. The callback uses a loopback listener and PKCE/state validation. The user may alternatively use a fine-grained Personal Access Token if OAuth app setup is not desired.
 
 Recommended least-privilege token permissions depend on the tools used. Read operations should use read-only repository permissions. Issue creation/commenting requires Issues write access.
 
 ## AI execution
 
-Native and MCP tools are discovered by the Connected Apps agent. Gemini Live receives namespaced tool declarations and JARVIS maps calls back to the adapter. Native write operations require confirmation; tool schemas are validated before execution. A disconnected, disabled or blocked app does not expose its tools.
+Native and MCP tools are discovered by the Connected Apps agent. Gemini Live receives namespaced tool declarations and MIA maps calls back to the adapter. Native write operations require confirmation; tool schemas are validated before execution. A disconnected, disabled or blocked app does not expose its tools.
 
 ## Development and tests
 
@@ -61,7 +61,7 @@ python -m pytest -v
 
 ## Google Calendar
 
-Google Calendar is a native integration using the Google OAuth provider. JARVIS requests the `calendar.events` scope and stores OAuth credentials in the Connected Apps credential store.
+Google Calendar is a native integration using the Google OAuth provider. MIA requests the `calendar.events` scope and stores OAuth credentials in the Connected Apps credential store.
 
 | Tool | Access |
 |---|---|

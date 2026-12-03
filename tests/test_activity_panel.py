@@ -17,7 +17,7 @@ class ActivityPanelTests(unittest.TestCase):
         self.assertEqual(ActivityPanel.classify("ERR: tool failed"), "errors")
         self.assertEqual(ActivityPanel.classify("WARN: service unavailable"), "warnings")
         self.assertEqual(ActivityPanel.classify("You: hello"), "conversations")
-        self.assertEqual(ActivityPanel.classify("SYS: JARVIS online"), "system")
+        self.assertEqual(ActivityPanel.classify("SYS: MIA online"), "system")
         self.assertEqual(ActivityPanel.classify("TOOL: browser search started"), "actions")
 
     def test_filter_and_search_keep_a_stable_empty_state(self):
@@ -25,7 +25,7 @@ class ActivityPanelTests(unittest.TestCase):
         try:
             panel.resize(300, 500)
             panel.show()
-            panel.append_event("SYS: JARVIS online")
+            panel.append_event("SYS: MIA online")
             panel.append_event("ERR: tool failed")
             panel.append_event("TOOL: browser search started")
             self.app.processEvents()
@@ -74,7 +74,7 @@ class ActivityPanelTests(unittest.TestCase):
             panel.filter_box.setCurrentIndex(panel.filter_box.findData("errors"))
             self.app.processEvents()
             self.assertEqual(panel.empty_label.text(), "No activity recorded in this session.")
-            panel.append_event("SYS: JARVIS online")
+            panel.append_event("SYS: MIA online")
             self.app.processEvents()
             self.assertEqual(panel.empty_label.text(), "No events in this category.")
         finally:

@@ -146,7 +146,7 @@ class TaskTools:
         return out
 
     def execute(self, name: str, args: dict) -> str:
-        # Background agents re-check the live JARVIS policy for every tool call.
+        # Background agents re-check the live MIA policy for every tool call.
         from core.tasks.security import authorize_task_tool
         decision = authorize_task_tool(name, args)
         if not decision.allowed:

@@ -149,12 +149,12 @@ class CursorAssistantUiTests(unittest.TestCase):
 
     def test_hud_restores_original_orbital_renderer(self):
         # Older config files may still contain either legacy style value. The
-        # restored JARVIS HUD always uses its original interactive orbital view.
+        # restored MIA HUD always uses its original interactive orbital view.
         for legacy_style in ("core", "orbital"):
             with patch.object(
                 config_manager, "get_hud_style", return_value=legacy_style
             ):
-                canvas = HudCanvas("", "JARVIS")
+                canvas = HudCanvas("", "MIA")
             try:
                 canvas.resize(320, 320)
                 image = QImage(320, 320, QImage.Format.Format_ARGB32)
@@ -173,7 +173,7 @@ class CursorAssistantUiTests(unittest.TestCase):
     def test_hud_orbit_uses_red_for_mute_and_amber_accents_for_thinking(self):
         apply_ui_theme("dark")
         apply_ui_accent(DEFAULT_UI_COLOR)
-        canvas = HudCanvas("", "JARVIS")
+        canvas = HudCanvas("", "MIA")
         try:
             canvas.state = "IDLE"
             canvas.muted = False
@@ -196,7 +196,7 @@ class CursorAssistantUiTests(unittest.TestCase):
             apply_ui_accent(DEFAULT_UI_COLOR)
 
     def test_hud_accessibility_description_tracks_live_status_and_mute(self):
-        canvas = HudCanvas("", "JARVIS")
+        canvas = HudCanvas("", "MIA")
         try:
             canvas.resize(320, 320)
             image = QImage(320, 320, QImage.Format.Format_ARGB32)
@@ -206,7 +206,7 @@ class CursorAssistantUiTests(unittest.TestCase):
             canvas.muted = False
             canvas.render(image)
             self.assertEqual(
-                canvas.accessibleName(), "JARVIS assistant status display"
+                canvas.accessibleName(), "MIA assistant status display"
             )
             self.assertIn("thinking", canvas.accessibleDescription())
             self.assertIn("microphone is unmuted", canvas.accessibleDescription().lower())
@@ -220,7 +220,7 @@ class CursorAssistantUiTests(unittest.TestCase):
             canvas.close()
 
     def test_hud_orbit_reacts_to_cursor_and_recenters_on_leave(self):
-        canvas = HudCanvas("", "JARVIS")
+        canvas = HudCanvas("", "MIA")
         try:
             canvas.resize(300, 300)
             event = QMouseEvent(

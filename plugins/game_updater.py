@@ -1,5 +1,5 @@
 """
-Steam and Epic control for JARVIS — installing, updating, and reporting.
+Steam and Epic control for MIA — installing, updating, and reporting.
 
 WHY THIS WAS REWRITTEN
 
@@ -38,7 +38,7 @@ WHY THIS WAS REWRITTEN
 
     Invoke is not a click. The mouse does not move, the window is not raised,
     and the user's foreground app keeps focus — which matters because these
-    calls happen while somebody is talking to JARVIS.
+    calls happen while somebody is talking to MIA.
 
 WHAT THAT BUYS
 

@@ -41,7 +41,7 @@ COMPUTER_TOOL_PERMISSIONS: Mapping[str, Mapping[str, tuple[str, ...]]] = {
 
 
 def authorize_task_tool(name: str, args: dict | None = None) -> Decision:
-    """Authorize each call against live JARVIS permissions. Unknown calls deny."""
+    """Authorize each call against live MIA permissions. Unknown calls deny."""
     if name in SAFE_TASK_TOOLS:
         return Decision(True)
 
@@ -62,12 +62,12 @@ def authorize_task_tool(name: str, args: dict | None = None) -> Decision:
         return Decision(False, "Permission settings unavailable; denied by default.")
 
     if access.get("mode") != "agent":
-        return Decision(False, "Computer control is disabled in JARVIS Agent mode.")
+        return Decision(False, "Computer control is disabled in MIA Agent mode.")
     if access.get("access_level") != "full":
         return Decision(False, "This action requires temporary Full Access. Background approval requests are not yet supported.")
     missing = [cap for cap in required if not bool(grants.get(cap, False))]
     if missing:
-        return Decision(False, "Denied by JARVIS Computer Permissions: " + ", ".join(missing))
+        return Decision(False, "Denied by MIA Computer Permissions: " + ", ".join(missing))
     return Decision(True)
 
 

@@ -3,7 +3,7 @@
 
 Core code imports this module, never the plugin loader directly. The loader is
 imported lazily and all discovery/startup failures are converted into an
-unavailable registry, allowing built-in actions and the rest of JARVIS to run.
+unavailable registry, allowing built-in actions and the rest of MIA to run.
 """
 from __future__ import annotations
 

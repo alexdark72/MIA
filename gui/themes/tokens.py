@@ -1,4 +1,4 @@
-"""Semantic JARVIS theme tokens with independent theme and accent controls.
+"""Semantic MIA theme tokens with independent theme and accent controls.
 
 Dark and Light control the pure black/white canvas. The selected custom hue
 is applied consistently to secondary surfaces, outlines, controls and HUD
@@ -224,7 +224,7 @@ def _apply_palette() -> None:
     # tinted from the selected hue. Black/White presets use neutral surfaces.
     for key, value in surfaces.items():
         # The DEFAULT preset restores the original neutral light/dark surfaces
-        # while retaining JARVIS cyan for interactive accents. Only a
+        # while retaining MIA cyan for interactive accents. Only a
         # user-selected custom colour should tint the entire canvas.
         if not neutral_accent and not default_accent:
             value = _tint_surface(value, _ACTIVE_ACCENT, THEME_MODE)
@@ -254,7 +254,7 @@ def _apply_palette() -> None:
         elif key == "PRI":
             value = _ACTIVE_ACCENT
         elif default_accent:
-            # DEFAULT restores the authored JARVIS cyan palette exactly;
+            # DEFAULT restores the authored MIA cyan palette exactly;
             # hue shifting is reserved for a genuinely custom colour.
             value = base
         else:
@@ -284,7 +284,7 @@ def apply_ui_accent(accent_hex: str) -> bool:
         return False
     if selected == "#f2f2f2":
         # Migrate the temporary neutral default written by the previous
-        # monochrome implementation back to JARVIS cyan. It was not a
+        # monochrome implementation back to MIA cyan. It was not a
         # deliberate custom accent and otherwise desaturates the full palette.
         selected = DEFAULT_UI_COLOR
     _ACTIVE_ACCENT = selected

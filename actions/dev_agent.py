@@ -696,7 +696,7 @@ def _build_project(
                     if external_opened
                     else f"Could not start the requested editor '{external_editor}'."
                     if open_external
-                    else "Opened in JARVIS Project Files."
+                    else "Opened in MIA Project Files."
                 )
             )
             if speak:
@@ -729,7 +729,7 @@ def _build_project(
             file_codes.update(updated)
             time.sleep(1)
         except RateLimitError:
-            msg = f"Rate limit reached during fix. Project saved at {project_dir} and is available in JARVIS Project Files."
+            msg = f"Rate limit reached during fix. Project saved at {project_dir} and is available in MIA Project Files."
             if open_external:
                 external_opened = _open_external_editor(project_dir, external_editor)
                 if not external_opened:
@@ -757,7 +757,7 @@ def _build_project(
         open_in_jarvis()
         msg = (
             f"I couldn't fully fix '{proj_name}' after {MAX_FIX_ATTEMPTS} attempts, sir. "
-            f"Project is saved at {project_dir} and is open in JARVIS Project Files."
+            f"Project is saved at {project_dir} and is open in MIA Project Files."
         )
     if speak:
         speak(msg)
@@ -802,7 +802,7 @@ def dev_agent(
 # ── Tool declaration (auto-discovered by core/action_loader.py) ──────────────
 TOOL = {
     "name": "dev_agent",
-    "description": "Creates a project and opens it in JARVIS Project Files and its built-in editor by default. Use project_path when the user gives a folder path. Only open an external editor when explicitly requested; set open_external=true and external_editor to vscode or an editor executable. Then runs and fixes the project.",
+    "description": "Creates a project and opens it in MIA Project Files and its built-in editor by default. Use project_path when the user gives a folder path. Only open an external editor when explicitly requested; set open_external=true and external_editor to vscode or an editor executable. Then runs and fixes the project.",
     "parameters": {
         "type": "OBJECT",
         "properties": {

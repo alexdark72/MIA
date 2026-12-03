@@ -144,7 +144,7 @@ def _on_cover(kind: str, **options) -> str:
     try:
         from core import situation
         return situation.show_panel(kind, **options) if hasattr(situation, "show_panel") else ""
-    except ImportError:                     # an older host (Jarvis)
+    except ImportError:                     # an older host (Mia)
         return ""
 
 

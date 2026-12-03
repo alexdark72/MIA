@@ -31,7 +31,7 @@ THE VIEW IS LIVE (_planet_live.py)
     voice: drag and fling, wheel or pinch to zoom toward the cursor — from the
     whole globe down to streets — double-click, arrows and + / -, hover for a
     card, click to fly there, buttons for zoom, home, satellite and each layer.
-    It fades in over the HUD without touching JARVIS's window (no flicker, full
+    It fades in over the HUD without touching MIA's window (no flicker, full
     screen stays full screen). The globe is drawn by the GPU offscreen (full
     screen 2560×1440: ~60 fps while dragging, ~11 ms a frame), the map from
     tiles; nothing redraws while nothing moves. Without a
@@ -49,7 +49,7 @@ REQUIREMENTS
 
     Without it the plugin still shows where the ISS is (from wheretheiss.at),
     and anything that needs a prediction says the exact command to run for the
-    Python that runs JARVIS. No restart is needed after installing it.
+    Python that runs MIA. No restart is needed after installing it.
 
 DATA (all public and keyless; timings measured 2026-09-21)
     Earthquakes   EMSC seismicportal.eu (0.5 s) + USGS (0.4 s), one entry per quake
@@ -155,7 +155,7 @@ def _sgp4_ok() -> bool:
 
 
 def _install_command() -> str:
-    """pip for the Python that runs JARVIS — a bare 'pip' can belong to another.
+    """pip for the Python that runs MIA — a bare 'pip' can belong to another.
     pythonw is swapped for python so the command shows its output."""
     exe = Path(sys.executable)
     if exe.stem.lower() == "pythonw":
@@ -276,7 +276,7 @@ def _log(player, text: str) -> None:
     _print(text)
     if player:
         try:
-            player.write_log(f"JARVIS: {text}")
+            player.write_log(f"MIA: {text}")
         except Exception:
             pass
 
@@ -1736,7 +1736,7 @@ class _Provider:
     def labels(self, base: dict) -> Optional[dict]:
         """The live view's button labels in the user's language.
 
-        The language is the one JARVIS remembers the user speaking, else the
+        The language is the one MIA remembers the user speaking, else the
         system's. English needs nothing; any other is translated once by the
         model — through core.gemini, so it also works on another provider — and
         kept, so this costs one short request per language, ever."""
@@ -1810,7 +1810,7 @@ class _Provider:
 
 
 def _user_language() -> str:
-    """The language JARVIS has heard the user speak, else the system's."""
+    """The language MIA has heard the user speak, else the system's."""
     try:
         from memory.memory_manager import load_memory
         entry = (load_memory().get("identity") or {}).get("language")
@@ -2612,7 +2612,7 @@ def _iss_passes(parameters: dict, player) -> str:
     if not _sgp4_ok():
         return _failed(f"pass predictions need the 'sgp4' library, which is not installed. Tell the "
                        f"user to run: pip install sgp4 — the exact command for the Python running "
-                       f"JARVIS is: {_install_command()} (no restart needed)")
+                       f"MIA is: {_install_command()} (no restart needed)")
     place, _ = _place(parameters)
     if not place:
         return _need_location("ISS passes")
@@ -2666,7 +2666,7 @@ def _iss_remind(parameters: dict, player) -> str:
     return _done(reminder="set", remind_at=_iso(p["start"] - lead * 60),
                  lead=f"{lead:.0f} min", every_visible_pass=repeat or None,
                  next_pass="; ".join(f"{k}: {v}" for k, v in _clean(_pass_facts(p)).items()),
-                 note="kept while JARVIS is running")
+                 note="kept while MIA is running")
 
 
 def _cancel_reminders(player) -> str:

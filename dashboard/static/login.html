@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080a12">
-  <title>JARVIS · Remote Access</title>
+  <title>MIA · Remote Access</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     :root{--bg:#080a12;--panel:#10131d;--line:rgba(255,255,255,.09);--accent:#7168ff;--accent2:#8d87ff;--text:#eef0ff;--muted:#8b91a8;--danger:#ff647c;--success:#5be0a1}
@@ -49,7 +49,7 @@
 <body>
   <main class="shell">
     <section class="card" id="card">
-      <div class="brand"><div class="brand-mark">J</div><div class="brand-name">JARVIS</div></div>
+      <div class="brand"><div class="brand-mark">J</div><div class="brand-name">MIA</div></div>
       <div class="eyebrow">Secure remote session</div>
       <h1>Connect to your assistant</h1>
       <p class="description">Enter the 8-character pairing key shown in the Remote Control window on your desktop.</p>
@@ -62,7 +62,7 @@
       <div class="bottom"><span class="secure-dot"></span><span>Pairing key is one-time and expires</span></div>
       <details class="help">
         <summary>Voice commands setup</summary>
-        <p>For microphone access on a local network, open <code>chrome://flags</code> on your phone and enable <code>Insecure origins treated as secure</code>. Add your JARVIS URL and relaunch the browser. This is only required for voice features; text control works without it.</p>
+        <p>For microphone access on a local network, open <code>chrome://flags</code> on your phone and enable <code>Insecure origins treated as secure</code>. Add your MIA URL and relaunch the browser. This is only required for voice features; text control works without it.</p>
       </details>
     </section>
   </main>
@@ -94,7 +94,7 @@
           return;
         }
         showError(data.error||'Invalid or expired key.');
-      }catch(e){showError('Cannot reach JARVIS. Check your connection and try again.');}
+      }catch(e){showError('Cannot reach MIA. Check your connection and try again.');}
       finally{btn.disabled=false;btn.textContent='CONNECT';}
     }
     function showError(message){

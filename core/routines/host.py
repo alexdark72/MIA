@@ -1,4 +1,4 @@
-"""Runtime bridge from routine callbacks to the active JARVIS session."""
+"""Runtime bridge from routine callbacks to the active MIA session."""
 from __future__ import annotations
 import asyncio
 import threading

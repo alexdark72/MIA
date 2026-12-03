@@ -462,7 +462,7 @@ def test_connected_apps_restart_restores_persisted_native_connection(tmp_path, m
     )
     assert connected["status"] == "connected"
 
-    # Simulate a fresh JARVIS process with a new service and adapter registry.
+    # Simulate a fresh MIA process with a new service and adapter registry.
     second_store = ConnectedAppsStore(path)
     second_service = ConnectedAppsService(store=second_store)
     second_service._native_adapters["github"].health_check = lambda cid: (

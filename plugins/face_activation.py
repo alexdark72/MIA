@@ -1,4 +1,4 @@
-"""JARVIS lock overlay with local PIN/passphrase and optional SFace matching.
+"""MIA lock overlay with local PIN/passphrase and optional SFace matching.
 
 This is a user-space app/screen overlay, not an operating-system login or
 anti-spoof biometric security boundary. A passcode is required for recovery.
@@ -24,7 +24,7 @@ _NS = "face_activation"
 PLUGIN = {
     "name": "face_activation",
     "description": (
-        "Locks the JARVIS interface on startup and asks the local user to "
+        "Locks the MIA interface on startup and asks the local user to "
         "authenticate with a PIN or passphrase."
     ),
     "parameters": {
@@ -33,7 +33,7 @@ PLUGIN = {
             "action": {
                 "type": "STRING",
                 "enum": ["lock", "status"],
-                "description": "Lock the JARVIS interface or report its configured state.",
+                "description": "Lock the MIA interface or report its configured state.",
             }
         },
         "required": ["action"],
@@ -42,10 +42,10 @@ PLUGIN = {
 
 PLUGIN_SETTINGS = {
     "namespace": _NS,
-    "title": "Face Activation / JARVIS App Lock",
+    "title": "Face Activation / MIA App Lock",
     "fields": [
-        {"key": "lock_on_start", "label": "Lock JARVIS when it starts", "type": "toggle", "default": False},
-        {"key": "lock_mode", "label": "Display mode (system = full-screen JARVIS overlay; does not lock Windows)", "type": "choice", "options": ["jarvis", "system"], "default": "jarvis"},
+        {"key": "lock_on_start", "label": "Lock MIA when it starts", "type": "toggle", "default": False},
+        {"key": "lock_mode", "label": "Display mode (system = full-screen MIA overlay; does not lock Windows)", "type": "choice", "options": ["jarvis", "system"], "default": "jarvis"},
         {"key": "face_enabled", "label": "Allow face unlock", "type": "toggle", "default": False},
         {"key": "login_mode", "label": "Passcode type", "type": "choice", "options": ["PIN", "Password"], "default": "PIN"},
         {"key": "camera_index", "label": "Camera index", "type": "text", "default": "0"},
@@ -113,7 +113,7 @@ def _model_paths():
         try:
             request = urllib.request.Request(
                 url,
-                headers={"User-Agent": "JARVIS-Face-Activation/1.0"},
+                headers={"User-Agent": "MIA-Face-Activation/1.0"},
             )
             size = 0
             with os.fdopen(fd, "wb") as output:
@@ -135,7 +135,7 @@ def _model_paths():
                     f"({size} bytes; expected at least {minimum_size})."
                 )
 
-            # Another JARVIS process may have completed the same download while
+            # Another MIA process may have completed the same download while
             # this one was reading. Keep its already-valid final file.
             try:
                 if path.is_file() and path.stat().st_size >= minimum_size:
@@ -252,14 +252,14 @@ def _enroll_face():
                 continue
             features.append(feature.reshape(-1))
             if not cv2.imwrite(str(session_dir / f"sample-{len(features):02d}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 92]):
-                raise RuntimeError("Could not save an enrollment image in JARVIS user data.")
+                raise RuntimeError("Could not save an enrollment image in MIA user data.")
         if len(features) < 5:
             raise RuntimeError(f"Captured {len(features)} usable samples; need at least 5. Keep one face centered, vary head angle and lighting, then try again.")
         tmp = _DATA_DIR / "face_profile.tmp.npz"
         np.savez_compressed(tmp, features=np.stack(features))
         tmp.replace(_DATA_DIR / "face_profile.npz")
         save_plugin_config(_NS, {"face_sample_count": len(features)})
-        return (True, f"Face enrolled locally: {len(features)} samples saved under JARVIS user data. Turn on Allow face unlock to use it; raw enrollment photos are retained there.")
+        return (True, f"Face enrolled locally: {len(features)} samples saved under MIA user data. Turn on Allow face unlock to use it; raw enrollment photos are retained there.")
     except Exception:
         # Keep failed attempts out of the profile and remove their raw frames.
         if session_dir.exists():
@@ -277,10 +277,10 @@ def _face_data_action(values):
         sample_dir = _DATA_DIR / "enrollment"
         if sample_dir.exists():
             if not sample_dir.resolve().is_relative_to(_DATA_DIR.resolve()):
-                raise RuntimeError("Refusing to delete face data outside JARVIS user data.")
+                raise RuntimeError("Refusing to delete face data outside MIA user data.")
             shutil.rmtree(sample_dir)
         save_plugin_config(_NS, {"face_enabled": False, "face_sample_count": 0})
-        return (True, "Face profile and retained enrollment photos deleted from JARVIS user data.")
+        return (True, "Face profile and retained enrollment photos deleted from MIA user data.")
     return _enroll_face()
 
 
@@ -380,12 +380,12 @@ def run(parameters, player=None, session_memory=None):
     cfg = get_plugin_config(_NS)
     ready = bool(cfg.get("passcode_hash"))
     if action == "status":
-        return "JARVIS app lock is configured." if ready else "Set a PIN or password in Plugin Settings first."
+        return "MIA app lock is configured." if ready else "Set a PIN or password in Plugin Settings first."
     if action == "lock":
         if not ready:
-            return "Enroll a face or set a PIN/password in Plugin Settings before locking JARVIS."
+            return "Enroll a face or set a PIN/password in Plugin Settings before locking MIA."
         if not player:
-            return "The JARVIS interface is unavailable."
+            return "The MIA interface is unavailable."
         player.show_auth_lock(_configured_verifier(cfg), str(cfg.get("lock_mode") or "jarvis"))
-        return "JARVIS is locked."
+        return "MIA is locked."
     return "Use action='lock' or action='status'."

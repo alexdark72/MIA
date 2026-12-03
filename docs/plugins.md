@@ -1,4 +1,4 @@
-# JARVIS Plugin Catalogue
+# MIA Plugin Catalogue
 
 This catalogue documents every standalone Python plugin module currently present in the repository's `plugins/` directory on the `v2` branch.
 
@@ -19,7 +19,7 @@ This catalogue documents every standalone Python plugin module currently present
 | 🧍 | 11 | [Ergonomic & Posture Guard](../plugins/ergonomic_guard.py) (`ergonomic_guard`) | Provides desk-health assistance including posture checks, 20-20-20 eye-rest breaks, guided neck/shoulder/wrist stretches and work-session reminders. Webcam-based posture checks require a usable camera. |
 | 🎂 | 12 | [Event Countdown](../plugins/event_countdown.py) (`event_countdown`) | Stores birthdays, anniversaries, holidays, bill dates and personal milestones, then shows days remaining and upcoming events. Recurring birthdays and anniversaries advance to the next year; event data is persisted locally. |
 | 📊 | 13 | [Excel Writer](../plugins/excel_writer.py) (`excel_writer`) | Converts a natural-language request into a real `.xlsx` workbook and saves it to the Desktop (or the configured fallback directory). Generated sheets can include headers, data rows, totals and charts. Requires `openpyxl`. |
-| 🔐 | 14 | [Face Activation / JARVIS App Lock](../plugins/face_activation.py) (`face_activation`) | Locks the JARVIS interface with a local PIN or passphrase and optional face matching. This is an application overlay, not an operating-system login screen or an anti-spoof biometric security boundary. |
+| 🔐 | 14 | [Face Activation / MIA App Lock](../plugins/face_activation.py) (`face_activation`) | Locks the MIA interface with a local PIN or passphrase and optional face matching. This is an application overlay, not an operating-system login screen or an anti-spoof biometric security boundary. |
 | 🎮 | 15 | [Game Updater](../plugins/game_updater.py) (`game_updater`) | Inspects and manages supported Steam and Epic games-library operations, including installed-game status, downloads, installation, updates and progress reporting. It interacts with the installed game clients and may perform downloads or other state-changing operations. |
 | ✋ | 16 | [Gesture Control](../plugins/gesture_control.py) (`gesture_control`) | Uses the webcam and local hand tracking for gestures: an open palm interrupts speech, swipes change tracks, a held two-finger gesture toggles play/pause, a pinch adjusts volume and thumbs up/down can answer an on-screen confirmation. |
 | 🐙 | 17 | [GitHub Sentinel](../plugins/github_sentinel.py) (`github_sentinel`) | Works with GitHub profiles, repositories, repository details, issues, pull requests and repository search. It can also inspect local Git status and pull changes in a local repository. Public GitHub data works without a token; private-repository access needs a GitHub Personal Access Token. |
@@ -33,13 +33,13 @@ This catalogue documents every standalone Python plugin module currently present
 | 🗒️ | 25 | [Obsidian Vault](../plugins/obsidian_vault.py) (`obsidian_vault`) | Searches, reads and lists Markdown notes in a configured local Obsidian vault; creates notes, appends content, updates daily notes, lists unchecked tasks, finds backlinks and opens notes in Obsidian. File access is confined to the configured vault and the plugin does not delete notes. |
 | ⚡ | 26 | [PC Electricity & Power Cost](../plugins/pc_electricity_cost.py) (`pc_electricity_cost`) | Estimates PC power consumption and component draw, calculates running electricity cost from the configured tariff, tracks session energy and displays a power/cost panel in the HUD. The accuracy depends on the hardware readings and power model available on the machine. |
 | 🌍 | 27 | [Planet Watch](../plugins/planet_watch.py) (`planet_watch`) | Provides a voice-controlled 3-D globe and map that can zoom from a global view to local areas. It layers public information such as earthquakes, disaster alerts, aircraft, aurora activity, local weather/time and the ISS; data freshness and coverage depend on the upstream feeds. |
-| 🍅 | 28 | [Pomodoro](../plugins/pomodoro.py) (`pomodoro`) | Runs background focus and break cycles, announces phase changes through JARVIS speech and stores completed focus sessions so the user can review daily focus time. |
+| 🍅 | 28 | [Pomodoro](../plugins/pomodoro.py) (`pomodoro`) | Runs background focus and break cycles, announces phase changes through MIA speech and stores completed focus sessions so the user can review daily focus time. |
 | 💪 | 29 | [Push-up Counter](../plugins/pushup_counter.py) (`pushup_counter`) | Uses the webcam to count push-up repetitions during a workout and can track a requested target. It uses MediaPipe when installed, with an OpenCV-based fallback mode. |
-| 🧠 | 30 | [Quiz](../plugins/quiz.py) (`quiz`) | Displays an interactive quiz generated from the active conversation context, a topic or supplied material. The user answers on screen and JARVIS reports the result; question generation is performed by the conversation model rather than a separate plugin API call. |
+| 🧠 | 30 | [Quiz](../plugins/quiz.py) (`quiz`) | Displays an interactive quiz generated from the active conversation context, a topic or supplied material. The user answers on screen and MIA reports the result; question generation is performed by the conversation model rather than a separate plugin API call. |
 | 🎥 | 31 | [Screen Recorder](../plugins/screen_recorder.py) (`screen_recorder`) | Records the desktop as a video, with start, stop, pause, resume and status controls, and optional microphone audio. Voice controls are cross-platform where capture is supported; global Win+Alt+R and Win+Alt+P hotkeys are Windows-specific. |
 | 🗂️ | 32 | [Spaced Repetition](../plugins/spaced_repetition.py) (`spaced_repetition`) | Creates persistent flashcard decks and schedules reviews using an SM-2-style spaced-repetition algorithm. It supports adding individual cards, generating batches, reviewing due cards and grading recall so difficult cards return sooner. |
 | 🎧 | 33 | [Spotify Control](../plugins/spotify_control.py) (`spotify_control`) | Connects to Spotify through the Spotify Web API to search and play tracks, pause/resume, skip tracks, adjust volume, inspect playback status and list available devices. Requires a configured Spotify API integration and an authorized account/device. |
-| 📲 | 34 | [Telegram Remote](../plugins/telegram_remote.py) (`telegram_remote`) | Creates a Telegram-based remote bridge for sending commands to JARVIS and relaying supported information such as screenshots or system status back to an authorized phone. It uses outbound bot polling, a configured bot token and an explicit chat allowlist. |
+| 📲 | 34 | [Telegram Remote](../plugins/telegram_remote.py) (`telegram_remote`) | Creates a Telegram-based remote bridge for sending commands to MIA and relaying supported information such as screenshots or system status back to an authorized phone. It uses outbound bot polling, a configured bot token and an explicit chat allowlist. |
 | 📈 | 35 | [Trading Agent](../plugins/trading_agent.py) (`trading_agent`) | Retrieves stock/ETF quotes and headlines, summarizes sentiment, calculates selected chart indicators, compares symbols, scans watchlists and provides macro or portfolio-style summaries using public market data. It is informational, not investment advice. |
 | 💧 | 36 | [Water Reminder](../plugins/water_reminder.py) (`water_reminder`) | Runs recurring spoken hydration reminders, logs water intake, tracks progress toward a daily goal and reports the user's intake for the current day. Its local daily intake counter resets on a new date while the goal and interval persist. |
 | 🌦️ | 37 | [Weather Dashboard](../plugins/weather_dashboard.py) (`weather_dashboard`) | Opens a city-specific live weather dashboard with current conditions, the next 24 hours and a seven-day forecast. It uses Open-Meteo geocoding/forecast data and does not require an API key. |
@@ -59,14 +59,14 @@ This catalogue documents every standalone Python plugin module currently present
 
 ## Enabling and configuring plugins
 
-1. Open **SETUP → PLUGINS** in JARVIS.
+1. Open **SETUP → PLUGINS** in MIA.
 2. Enable the plugin you want to use.
 3. Open **PLUGIN SETTINGS** when the plugin declares a settings form.
 4. Supply the required local path, optional dependency, API key or account authorization.
 5. Use the plugin's **TEST**, **CHECK** or **AUTHORIZE** action when provided.
 6. Try a small request first and review the activity/console output if the plugin reports an error.
 
-Plugin discovery happens when JARVIS starts. Restart the application after adding, removing or replacing a plugin module or one of its shared helper files. Enabling or disabling an already-discovered plugin can take effect without re-importing its Python module.
+Plugin discovery happens when MIA starts. Restart the application after adding, removing or replacing a plugin module or one of its shared helper files. Enabling or disabling an already-discovered plugin can take effect without re-importing its Python module.
 
 ## Developing a plugin
 
@@ -87,10 +87,10 @@ independent and remain available when the plugin subsystem is disabled or fails.
 
 - Global switch: `plugins_subsystem_enabled` in runtime configuration
   (`api_keys.json`), defaulting to `true` for backward compatibility.
-- When disabled, JARVIS skips plugin discovery, registration, tool declarations,
+- When disabled, MIA skips plugin discovery, registration, tool declarations,
   and startup hooks. The no-op registry keeps the Core interface stable.
 - Plugin loader import/discovery failures are caught by
-  `core.plugin_runtime.safe_discover_plugins`; JARVIS continues with built-in
+  `core.plugin_runtime.safe_discover_plugins`; MIA continues with built-in
   tools and actions.
 - Startup-hook failures are logged and do not abort the Live session.
 - A failure in one plugin module continues to be isolated by the plugin loader.

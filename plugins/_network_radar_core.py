@@ -32,9 +32,9 @@ HOW DEVICES ARE FOUND (the helper process, standard library + ctypes)
 
 WHY A HELPER PROCESS
     The same reason as Disk Map: hundreds of blocking network calls would hold
-    Python's interpreter lock, and JARVIS's voice is written to the speaker
+    Python's interpreter lock, and MIA's voice is written to the speaker
     from Python too. The helper has its own lock, runs at below-normal
-    priority, and ends by itself when JARVIS does (its stdin closes). If it
+    priority, and ends by itself when MIA does (its stdin closes). If it
     cannot start, the same code runs in a thread here.
 
 WHAT IS REMEMBERED (memory/network_radar_cache.json)
@@ -100,7 +100,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 WIN = os.name == "nt"
-UA = "Mozilla/5.0 (JARVIS network radar)"
+UA = "Mozilla/5.0 (MIA network radar)"
 PORTS = (22, 80, 443, 445, 548, 554, 631, 1883, 3389, 5000, 7000, 8008, 8009, 8060, 8080,
          9100, 32400, 62078)
 SERVICES = ("_googlecast._tcp", "_airplay._tcp", "_raop._tcp", "_ipp._tcp", "_printer._tcp",
@@ -190,7 +190,7 @@ def ping(ip, timeout=1000):
     if WIN:
         h = IPH.IcmpCreateFile()
         try:
-            req = b"JARVIS-network-radar-0123456789"
+            req = b"MIA-network-radar-0123456789"
             rep = ctypes.create_string_buffer(256)
             t0 = time.perf_counter()
             n = IPH.IcmpSendEcho(h, _dw(ip), req, len(req), None, rep, len(rep), timeout)
@@ -1036,7 +1036,7 @@ def main():
                 sys.stdout.write(json.dumps(o, separators=(",", ":")) + "\n")
                 sys.stdout.flush()
         except Exception:
-            os._exit(0)                               # JARVIS is gone
+            os._exit(0)                               # MIA is gone
     serve(sys.stdin.readline, emit, sys.argv[1])
     os._exit(0)
 

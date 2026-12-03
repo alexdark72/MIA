@@ -31,7 +31,7 @@ PLUGIN = {
     "summary": "Protects posture, enforces the 20-20-20 eye strain rule, and guides desk stretches.",
     "setup": [
         "Zero setup required. Optional webcam support for posture level checks.",
-        "Say: 'Jarvis, check my posture', 'start 20-20-20 eye rule', 'give me a desk stretch', 'how long have I been sitting?'.",
+        "Say: 'Mia, check my posture', 'start 20-20-20 eye rule', 'give me a desk stretch', 'how long have I been sitting?'.",
     ],
     "description": (
         "Ergonomic health, posture, and eye-strain assistant. "

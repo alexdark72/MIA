@@ -2,7 +2,7 @@
 Plugin — WhatsApp incoming-call guard.
 
 whatsapp_call.py rings other people. This one handles the other direction: the
-phone rings, and JARVIS tells you who it is and does what you say.
+phone rings, and MIA tells you who it is and does what you say.
 
     "Yusuf is calling."   → "answer it"                → answered
                           → "don't answer"              → declined
@@ -12,7 +12,7 @@ phone rings, and JARVIS tells you who it is and does what you say.
                           → "answer and send my address" → answered, and the
                                                           message you spoke
                                                           is sent
-                          → "pick up, say I'm busy"     → answered, JARVIS
+                          → "pick up, say I'm busy"     → answered, MIA
                                                           says it to the
                                                           caller, hung up
 
@@ -61,8 +61,8 @@ IT ONLY WATCHES WHEN YOU SAY SO
 
 SPEAKING TO THE CALLER
     A plain "answer it" puts the call on your speakers and microphone exactly as
-    if you had clicked it, and JARVIS steps back. "Pick up and tell them I'm
-    busy" is different: the call is answered, JARVIS says that to the caller in
+    if you had clicked it, and MIA steps back. "Pick up and tell them I'm
+    busy" is different: the call is answered, MIA says that to the caller in
     its own voice, and the call is hung up.
 
     The voice reaches the caller the plain way — out of the speakers and into
@@ -73,11 +73,11 @@ SPEAKING TO THE CALLER
     on, the caller hears nothing.
 
     WhatsApp also has to be listening on a working microphone, and on Windows
-    that is not the one JARVIS was given: calls open the "default communication
+    that is not the one MIA was given: calls open the "default communication
     device". Measured on a real call — a dead input there, and the caller heard
     nothing at all while every other check passed. The button on this plugin's
-    own settings card (⚙ → WHATSAPP CALL GUARD → USE JARVIS MIC FOR CALLS) sets
-    it to the microphone chosen for JARVIS.
+    own settings card (⚙ → WHATSAPP CALL GUARD → USE MIA MIC FOR CALLS) sets
+    it to the microphone chosen for MIA.
 
     NOTHING IN THE APP WAS CHANGED FOR THIS, ON PURPOSE.
     A plugin that needs a line in main.py is no longer a plugin — it is core
@@ -324,10 +324,10 @@ PLUGIN_SETTINGS = {
 
 
 def _use_jarvis_mic_for_calls(_values: dict):
-    """Settings button: make JARVIS's microphone the one CALLS use. -> (ok, sentence)
+    """Settings button: make MIA's microphone the one CALLS use. -> (ok, sentence)
 
     Windows keeps two default microphones, and call applications open the
-    "default communication device" — not the one chosen for JARVIS. Measured on
+    "default communication device" — not the one chosen for MIA. Measured on
     a real call: that device was a dead Realtek input, WhatsApp opened it every
     time, and the caller heard nothing while every other check passed.
 
@@ -385,7 +385,7 @@ def _use_jarvis_mic_for_calls(_values: dict):
                 return False, f"The assistant's microphone '{name}' is not connected right now."
             target_id, target_name = target.id, target.FriendlyName
         else:
-            # JARVIS on "System default": make the two defaults agree.
+            # MIA on "System default": make the two defaults agree.
             raw = enum.GetDefaultAudioEndpoint(1, 0)
             target_id = raw.GetId()
             target_name = AudioUtilities.CreateDevice(raw).FriendlyName
@@ -614,7 +614,7 @@ def _decline_now(player, call, transport, gcfg: dict, with_message: bool,
     # This is a pressing path, so unlike the announcement it is allowed to wait
     # for the control mapping. Only ever reached on the automatic routes — an
     # always-decline contact or auto-reply mode — where nobody is waiting on a
-    # sentence from JARVIS.
+    # sentence from MIA.
     call, why = _identified_call(player, call, transport)
     if call is None:
         return why

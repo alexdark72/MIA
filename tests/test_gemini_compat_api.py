@@ -1,4 +1,4 @@
-"""Run from the JARVIS repository root after applying the compatibility fix."""
+"""Run from the MIA repository root after applying the compatibility fix."""
 import unittest
 from unittest.mock import patch
 

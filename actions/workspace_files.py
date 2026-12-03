@@ -1,4 +1,4 @@
-"""Read-only access to the folder selected in JARVIS' PROJECT panel."""
+"""Read-only access to the folder selected in MIA' PROJECT panel."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def _resolve_workspace_file(root: Path, relative_path: str) -> Path:
 def list_project_files() -> str:
     root = _workspace()
     if root is None:
-        return "No project folder is selected in JARVIS. Choose one in the PROJECT panel first."
+        return "No project folder is selected in MIA. Choose one in the PROJECT panel first."
 
     items: list[str] = []
     try:
@@ -87,7 +87,7 @@ def list_project_files() -> str:
 def read_project_file(relative_path: str) -> str:
     root = _workspace()
     if root is None:
-        return "No project folder is selected in JARVIS. Choose one in the PROJECT panel first."
+        return "No project folder is selected in MIA. Choose one in the PROJECT panel first."
     try:
         # Resolve the root here as well as the target. macOS temporary folders
         # may traverse /var -> /private/var, and Windows may expose an 8.3
@@ -119,14 +119,14 @@ def read_active_project_file() -> str:
 
     relative_path = get_active_project_file()
     if not relative_path:
-        return "No project file is currently open in the JARVIS editor."
+        return "No project file is currently open in the MIA editor."
     return read_project_file(relative_path)
 
 
 def open_project_folder(path: str, player=None) -> str:
     raw = (path or "").strip().strip('"\'')
     if not raw:
-        return "Provide the folder path to open in JARVIS Project Files."
+        return "Provide the folder path to open in MIA Project Files."
     folder = Path(raw).expanduser()
     if not folder.is_absolute():
         folder = Path.home() / folder
@@ -137,9 +137,9 @@ def open_project_folder(path: str, player=None) -> str:
     except OSError as exc:
         return f"Could not open project folder '{raw}': {exc}"
     if not player or not hasattr(player, "open_project"):
-        return "JARVIS Project Files is not available right now."
+        return "MIA Project Files is not available right now."
     player.open_project(str(folder))
-    return f"Opened project folder in JARVIS Project Files: {folder}"
+    return f"Opened project folder in MIA Project Files: {folder}"
 
 
 def workspace_files(parameters: dict | None = None, player=None) -> str:
@@ -162,13 +162,13 @@ def workspace_files(parameters: dict | None = None, player=None) -> str:
 TOOL = {
     "name": "workspace_files",
     "description": (
-        "Open a requested project folder inside JARVIS Project Files using action=open; "
+        "Open a requested project folder inside MIA Project Files using action=open; "
         "never use a browser, Explorer, or external editor to open a local project folder "
         "unless the user explicitly asks for that app. Inspect the selected project "
         "using this tool: first list files to "
         "discover relative paths, then read relevant text files. For questions "
-        "about the file open in the JARVIS editor, use read_current. This is "
-        "read-only for list/read actions; open selects the folder inside JARVIS."
+        "about the file open in the MIA editor, use read_current. This is "
+        "read-only for list/read actions; open selects the folder inside MIA."
     ),
     "parameters": {
         "type": "OBJECT",
@@ -176,7 +176,7 @@ TOOL = {
             "action": {
                 "type": "STRING",
                 "description": (
-                    "open a folder in JARVIS, list project files, read_current "
+                    "open a folder in MIA, list project files, read_current "
                     "for the file open in the editor, or read a project-relative file"
                 ),
             },

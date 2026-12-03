@@ -19,6 +19,6 @@ def test_written_ignores_links_and_numbers(monkeypatch):
 
 def test_instruction_uses_detected_code(monkeypatch):
     monkeypatch.setattr(language,"written",lambda text:"uz")
-    result=language.instruction("Salom, JARVIS")
+    result=language.instruction("Salom, MIA")
     assert "language code 'uz'" in result
     assert "explicitly requests another language" in result

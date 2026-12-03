@@ -1,5 +1,5 @@
 """
-plugins/_printer_core.py — shared 3D-printer connectivity layer for the JARVIS
+plugins/_printer_core.py — shared 3D-printer connectivity layer for the MIA
 printer plugin suite.
 
 The leading underscore matters: core/plugin_loader.py SKIPS files starting with
@@ -113,7 +113,7 @@ class PrinterStatus:
     raw:            dict         = field(default_factory=dict)
 
     def one_line(self) -> str:
-        """A compact English summary; JARVIS re-speaks it in the user's language."""
+        """A compact English summary; MIA re-speaks it in the user's language."""
         if self.state == "offline":
             return "The printer is offline or unreachable."
         bits = [f"state={self.state}"]
@@ -810,7 +810,7 @@ def _ip_scan_candidates(ip: str, lo: int = _IP_SCAN_LO, hi: int = _IP_SCAN_HI) -
 
 
 def _announce_retry(player) -> None:
-    """One-time spoken heads-up while we scan (JARVIS phrases it in the user's
+    """One-time spoken heads-up while we scan (MIA phrases it in the user's
     language, e.g. 'tekrar deniyorum efendim'). Safe no-op without a player."""
     if player is None:
         return

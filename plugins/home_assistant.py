@@ -13,7 +13,7 @@ command returns a short explanation of what is missing rather than an error.
 Cross-OS (pure cloud HTTP, same on Windows/macOS/Linux) and every-language: the
 assistant maps the user's request — in any language — onto the `action`/`color`
 parameters, so there is NO language-specific keyword matching here. Return lines
-are English; JARVIS re-speaks them in the user's own language.
+are English; MIA re-speaks them in the user's own language.
 
 Requires:  pip install tinytuya   (the plugin still loads and explains this if
 it's missing).

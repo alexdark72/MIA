@@ -1,4 +1,4 @@
-"""Voice-manageable JARVIS routines (schedule, list, run, update, remove)."""
+"""Voice-manageable MIA routines (schedule, list, run, update, remove)."""
 from __future__ import annotations
 
 from datetime import datetime

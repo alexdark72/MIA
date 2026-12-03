@@ -1,4 +1,4 @@
-"""A visual, live weather dashboard for the JARVIS HUD.
+"""A visual, live weather dashboard for the MIA HUD.
 
 Uses Open-Meteo's public geocoding and forecast endpoints through the shared
 live-panel module.  No API key is needed and all Qt work stays in that module's
@@ -16,7 +16,7 @@ except ImportError:  # Allows direct execution during plugin development.
 PLUGIN = {
     "name": "weather_dashboard",
     "description": (
-        "Open a beautiful live weather dashboard in the JARVIS HUD for a city. "
+        "Open a beautiful live weather dashboard in the MIA HUD for a city. "
         "Use this when the user asks to see, show, open, or visualize weather, "
         "a forecast, temperature, rain, wind, or a weather dashboard. "
         "It shows current conditions, the next 24 hours, and a seven-day forecast."
@@ -68,7 +68,7 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
     if not city:
         return "Which city should I show in the weather dashboard?"
     if player is None:
-        return "The weather dashboard needs the JARVIS HUD to be running."
+        return "The weather dashboard needs the MIA HUD to be running."
 
     compact_state = getattr(
         player, "is_compact_mode", getattr(player, "is_mini", False)
@@ -76,7 +76,7 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
     if compact_state() if callable(compact_state) else bool(compact_state):
         return (
             "Weather dashboard is unavailable in Mini Orb or Top Dock mode. "
-            "Expand JARVIS with F9 or the FULL button first."
+            "Expand MIA with F9 or the FULL button first."
         )
 
     try:

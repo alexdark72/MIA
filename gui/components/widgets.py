@@ -1,4 +1,4 @@
-"""Reusable, theme-aware Qt widgets for the JARVIS desktop application.
+"""Reusable, theme-aware Qt widgets for the MIA desktop application.
 
 The module deliberately contains no application/business logic. Widgets are
 small, composable presentation primitives and keep their public constructors

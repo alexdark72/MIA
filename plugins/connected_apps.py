@@ -1,4 +1,4 @@
-"""JARVIS AI tool for Connected Apps. Backend remains optional."""
+"""MIA AI tool for Connected Apps. Backend remains optional."""
 from __future__ import annotations
 from core import outcome
 
@@ -23,7 +23,7 @@ def describe():
         connected=", ".join(row["display_name"] for row in apps if row.get("status")=="connected")
         return PLUGIN["description"]+f" Connected apps: {connected or 'none'}."
     except Exception:
-        return "Connected Apps: "+PLUGIN["description"]+" Backend status is temporarily unavailable; existing JARVIS functions remain operational."
+        return "Connected Apps: "+PLUGIN["description"]+" Backend status is temporarily unavailable; existing MIA functions remain operational."
 
 def run(parameters, player=None, session_memory=None):
     p=parameters or {}; action=str(p.get("action","")).lower()

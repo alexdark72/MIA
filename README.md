@@ -1,7 +1,7 @@
-# JARVIS
+# MIA
 
 <p align="center">
-  <img src="assets/images/banner.png" alt="JARVIS desktop AI assistant" width="100%">
+  <img src="assets/images/banner.png" alt="MIA desktop AI assistant" width="100%">
 </p>
 
 <p align="center">
@@ -33,9 +33,9 @@
 
 ## Overview
 
-JARVIS is a cross-platform desktop AI assistant built to connect conversational AI with the user's desktop environment. It combines real-time voice interaction, configurable AI engines, persistent memory, computer tools, extensible plugins and external integrations in a single desktop application.
+MIA is a cross-platform desktop AI assistant built to connect conversational AI with the user's desktop environment. It combines real-time voice interaction, configurable AI engines, persistent memory, computer tools, extensible plugins and external integrations in a single desktop application.
 
-JARVIS is designed around a separation of responsibilities:
+MIA is designed around a separation of responsibilities:
 
 - **The AI proposes; the application enforces.** Models can request declared tools, but local runtime code validates and dispatches every operation.
 - **Capabilities are explicit.** Tool availability depends on the selected engine, permissions, application mode and enabled integrations.
@@ -43,7 +43,7 @@ JARVIS is designed around a separation of responsibilities:
 - **User data is persistent.** Configuration, conversations, memory, tasks, logs and plugin data are stored separately from replaceable application files.
 - **The interface is operational, not decorative.** The HUD, chat, activity, system telemetry, project workspace, editor and terminal are integrated into the application workflow.
 
-JARVIS is actively developed. The repository's default branch is `main`; this README describes the implementation in the `glm-ui-ux-modernization` development branch. Stable packaged releases are currently produced for Windows. macOS and Linux users can run the application from source, subject to platform-specific limitations.
+MIA is actively developed. The repository's default branch is `main`; this README describes the implementation in the `glm-ui-ux-modernization` development branch. Stable packaged releases are currently produced for Windows. macOS and Linux users can run the application from source, subject to platform-specific limitations.
 
 ## Capabilities
 
@@ -53,7 +53,7 @@ JARVIS is actively developed. The repository's default branch is `main`; this RE
 - Text-based chat with persistent conversation history.
 - Streaming speech responses and interruption controls.
 - Microphone selection, audio output configuration and push-to-talk.
-- Optional local **Hey JARVIS** wake-word detection.
+- Optional local **MIA** wake-word detection.
 - Configurable assistant identity and voice.
 - File, image and screenshot attachments for contextual requests.
 
@@ -106,18 +106,18 @@ Sensor availability depends on the host hardware, drivers and operating system. 
 
 ### Remote access
 
-JARVIS provides optional remote workflows, including a paired-device Remote Dashboard and a Telegram Remote plugin. They use different connection models and have separate configuration and security requirements. Review [Remote access security](#remote-access-security) before enabling them.
+MIA provides optional remote workflows, including a paired-device Remote Dashboard and a Telegram Remote plugin. They use different connection models and have separate configuration and security requirements. Review [Remote access security](#remote-access-security) before enabling them.
 
 ## Architecture
 
-JARVIS uses a layered architecture. The desktop UI presents state and collects input; the runtime coordinates sessions; AI engines handle conversation; registries expose approved tools; and core services manage persistence, permissions and execution.
+MIA uses a layered architecture. The desktop UI presents state and collects input; the runtime coordinates sessions; AI engines handle conversation; registries expose approved tools; and core services manage persistence, permissions and execution.
 
 ### High-level flow
 
 ```mermaid
 flowchart TD
     USER["User input<br/>Voice · Text · Files · Screen"] --> UI["Desktop UI<br/>PyQt6"]
-    UI --> RUNTIME["JARVIS Runtime"]
+    UI --> RUNTIME["MIA Runtime"]
     RUNTIME --> ENGINE{"AI engine"}
     ENGINE --> LIVE["Gemini Live"]
     ENGINE --> PIPE["Pipeline Engine"]
@@ -161,11 +161,11 @@ flowchart TD
 
 ### Tool execution lifecycle
 
-1. **Discovery:** JARVIS loads core tools, built-in actions, enabled plugins and connected-app tools.
+1. **Discovery:** MIA loads core tools, built-in actions, enabled plugins and connected-app tools.
 2. **Validation:** registries validate tool metadata, schemas, handlers and duplicate names.
 3. **Capability filtering:** the active engine receives only tools compatible with its supported capabilities.
 4. **Tool request:** the model returns a structured tool call.
-5. **Policy checks:** JARVIS evaluates application mode, permissions and confirmation requirements.
+5. **Policy checks:** MIA evaluates application mode, permissions and confirmation requirements.
 6. **Execution:** the relevant local handler or connected service performs the operation.
 7. **Result:** the runtime records the outcome and returns the result to the conversation.
 
@@ -173,7 +173,7 @@ The model does not receive unrestricted direct access to the operating system. T
 
 ### Extension model
 
-JARVIS has distinct extension layers:
+MIA has distinct extension layers:
 
 - **Core tools and services** implement functionality closely coupled to runtime state, permissions or application lifecycle.
 - **Actions** provide reusable built-in assistant tools. An action module declares a `TOOL` definition and a handler.
@@ -184,7 +184,7 @@ This separation keeps the main runtime focused on orchestration and gives each e
 
 ## AI engine and providers
 
-JARVIS supports two conversation paths.
+MIA supports two conversation paths.
 
 ### Gemini Live
 
@@ -214,7 +214,7 @@ Models and providers differ in their support for:
 - Non-blocking tool execution.
 - Tool schema formats and tool-call budgets.
 
-JARVIS uses provider capability metadata to avoid exposing incompatible tools to an engine. A model's compatibility should be verified with the configured provider rather than inferred from its name.
+MIA uses provider capability metadata to avoid exposing incompatible tools to an engine. A model's compatibility should be verified with the configured provider rather than inferred from its name.
 
 For setup and provider-specific guidance, see:
 - [Gemini configuration](docs/gemini.md)
@@ -222,7 +222,7 @@ For setup and provider-specific guidance, see:
 
 ## Connected Apps and MCP
 
-Connected Apps provide a managed way to connect JARVIS to external services and MCP-compatible tool servers.
+Connected Apps provide a managed way to connect MIA to external services and MCP-compatible tool servers.
 
 The subsystem separates app discovery, connection state, authentication, credential storage, runtime transport and tool execution. Connections can be enabled or disabled independently of the rest of the assistant.
 
@@ -245,7 +245,7 @@ Native adapters currently registered by the runtime include GitHub, Google Calen
 5. Enable the connection so its tools can be made available to the assistant.
 6. Review activity and errors, then disconnect or disable access when it is no longer needed.
 
-Connected-app tools still pass through JARVIS's local execution and confirmation policies. Read-only auto-approval is explicitly opt-in and requires metadata identifying the operation as read-only and non-destructive.
+Connected-app tools still pass through MIA's local execution and confirmation policies. Read-only auto-approval is explicitly opt-in and requires metadata identifying the operation as read-only and non-destructive.
 
 For security, treat connected services and MCP servers as executable integrations. Only connect servers and authorize scopes you trust.
 
@@ -277,13 +277,13 @@ To configure plugins:
 3. Open its settings, if available.
 4. Provide only the required credentials and configuration.
 5. Use its test action when available.
-6. Restart JARVIS after adding or replacing plugin Python modules.
+6. Restart MIA after adding or replacing plugin Python modules.
 
 See the [Plugin guide](docs/plugins.md) and the plugin template at [plugins/_template.py](plugins/_template.py).
 
 ## Security and privacy
 
-JARVIS can interact with local files, applications, devices and external services. Review the permission model and integration requirements before enabling those capabilities.
+MIA can interact with local files, applications, devices and external services. Review the permission model and integration requirements before enabling those capabilities.
 
 ### Computer permissions
 
@@ -328,7 +328,7 @@ Telegram Remote uses outbound HTTPS polling and an explicit allowlist of authori
 
 ## Platform compatibility
 
-JARVIS targets Windows, macOS and Linux. Feature availability depends on the operating system, desktop session, hardware and installed system utilities.
+MIA targets Windows, macOS and Linux. Feature availability depends on the operating system, desktop session, hardware and installed system utilities.
 
 | Platform | Status | Notes |
 |---|---|---|
@@ -354,7 +354,7 @@ Python **3.14** is the version declared by the project and used by CI. The curre
 
 ```powershell
 git clone https://github.com/RustamovAkrom/JARVIS.git
-cd JARVIS
+cd MIA
 
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
@@ -367,7 +367,7 @@ py -3.14 -m venv .venv
 
 ```bash
 git clone https://github.com/RustamovAkrom/JARVIS.git
-cd JARVIS
+cd MIA
 
 python3.14 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
@@ -380,7 +380,7 @@ The setup script installs the Python dependencies from `requirements.txt` and pr
 
 ### First launch
 
-1. Start JARVIS.
+1. Start MIA.
 2. Configure the Gemini API key or select another AI engine.
 3. Select and test the microphone and output device.
 4. Review the assistant identity, language and appearance settings.
@@ -399,7 +399,7 @@ On Windows, use the Python executable from the project's virtual environment. Br
 
 ## Runtime data and profiles
 
-JARVIS separates application resources from mutable user data. This keeps configuration and user state outside replaceable packaged application files.
+MIA separates application resources from mutable user data. This keeps configuration and user state outside replaceable packaged application files.
 
 Typical user-data locations:
 
@@ -425,7 +425,7 @@ A profile can contain:
 | Variable | Purpose |
 |---|---|
 | `DEBUG` | For source runs, `true` stores mutable data in the checkout; `false` uses the OS user-data directory. Frozen builds always use external user data. |
-| `JARVIS_PROFILE=shared` | Uses the shared JARVIS data root. |
+| `JARVIS_PROFILE=shared` | Uses the shared MIA data root. |
 | `JARVIS_PROFILE=<name>` | Selects a named profile. |
 | `JARVIS_PROFILE_DIR=<path>` | Sets an explicit data directory. |
 | `JARVIS_DATA_DIR=<path>` | Compatibility alias for an explicit data directory. |
@@ -531,9 +531,9 @@ For plugins and connected apps, document required credentials, requested scopes,
 
 When reporting a problem, include the operating system, Python version, selected AI engine/provider, steps to reproduce and a sanitized error log. Remove API keys, bot tokens, OAuth credentials, pairing codes and private content before sharing diagnostics.
 
-JARVIS is distributed under the [MIT License](LICENSE).
+MIA is distributed under the [MIT License](LICENSE).
 
 <p align="center">
-  <strong>JARVIS</strong><br>
+  <strong>MIA</strong><br>
   <sub>Intelligence connected to your desktop.</sub>
 </p>

@@ -1,7 +1,7 @@
 """
 Plugin — Spaced repetition flashcards (Anki-style SM-2).
 
-Turns JARVIS into a memory coach. The user builds decks by voice — add a
+Turns MIA into a memory coach. The user builds decks by voice — add a
 card ("'ephemeral' means 'short-lived'"), or have Gemini generate a batch
 ("make me 15 Spanish food-vocabulary cards") — then reviews them in short
 daily sessions. Each card is scheduled with the SM-2 algorithm, so items
@@ -12,8 +12,8 @@ is exactly what Gemini alone can't do: it can't remember, across sessions,
 which of your 200 cards are due today. That scheduling *is* the product.
 
 Review flow (each step is one voice turn):
-  1. "review"  → JARVIS asks the front of the next due card
-  2. "reveal"  → JARVIS gives the answer (the back)
+  1. "review"  → MIA asks the front of the next due card
+  2. "reveal"  → MIA gives the answer (the back)
   3. "grade" with quality again/hard/good/easy → schedules it and moves on
 
 Pure Python for the scheduling; Gemini (already configured) only for the

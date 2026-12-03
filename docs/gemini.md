@@ -1,4 +1,4 @@
-# Gemini in JARVIS
+# Gemini in MIA
 
 [Main documentation](../README.md)
 

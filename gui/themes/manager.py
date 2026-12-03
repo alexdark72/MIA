@@ -1,4 +1,4 @@
-"""Centralized, deterministic theme application for the JARVIS Qt UI.
+"""Centralized, deterministic theme application for the MIA Qt UI.
 
 Every widget stylesheet is kept as a source snapshot paired with the semantic
 palette that was active when it was authored. Theme changes are always rendered

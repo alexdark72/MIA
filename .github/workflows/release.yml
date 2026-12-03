@@ -164,7 +164,7 @@ jobs:
       - name: Upload Windows build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-Windows-${{ steps.release.outputs.version }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: MIA-Windows-${{ steps.release.outputs.version }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: release/*
           if-no-files-found: error
           retention-days: 30
@@ -191,7 +191,7 @@ jobs:
       - name: Download validated release artifacts
         uses: actions/download-artifact@v4
         with:
-          name: JARVIS-Windows-${{ needs.package.outputs.version }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: MIA-Windows-${{ needs.package.outputs.version }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: release
 
       - name: Publish versioned GitHub Release
@@ -200,6 +200,6 @@ jobs:
         run: |
           gh release create "${{ needs.package.outputs.tag }}" release/* \
             --repo "${{ github.repository }}" \
-            --title "JARVIS ${{ needs.package.outputs.tag }}" \
+            --title "MIA ${{ needs.package.outputs.tag }}" \
             --generate-notes \
             --target "${{ github.sha }}"

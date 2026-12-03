@@ -702,7 +702,7 @@ class HandService:
     def _run(self) -> None:
         try:
             cam = cameras.Camera(cameras.chosen(), fast=True, want=(1280, 720, 30))
-        except TypeError:                      # an older core (Jarvis) without the fast way
+        except TypeError:                      # an older core (Mia) without the fast way
             cam = cameras.Camera(cameras.chosen())
         self.camera = cam
         grabber = tracker = None

@@ -1,5 +1,5 @@
-"""J.A.R.V.I.S. GOD'S EYE plugin for the Mark-LIII/Mark-54 plugin loader.
-Keep this file beside gods_eye_view.html in the JARVIS plugins directory.
+"""MIA. GOD'S EYE plugin for the Mark-LIII/Mark-54 plugin loader.
+Keep this file beside gods_eye_view.html in the MIA plugins directory.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import os
 import subprocess
 import sys
 
-# Match the PLUGIN schema used by other registered JARVIS plugins.
+# Match the PLUGIN schema used by other registered MIA plugins.
 PLUGIN = {
     "name": "gods_eye_view",
     "description": (
@@ -139,7 +139,7 @@ def _launch_hud(url: str) -> str:
     # If Edge is unavailable, try a native WebView window when pywebview exists.
     try:
         import webview
-        threading.Thread(target=lambda: webview.create_window("J.A.R.V.I.S. // GOD'S EYE", url, width=1440, height=900),
+        threading.Thread(target=lambda: webview.create_window("MIA. // GOD'S EYE", url, width=1440, height=900),
                          daemon=True, name="GodsEyeWebViewWindow").start()
         # pywebview requires webview.start() to run its GUI loop.
         threading.Thread(target=lambda: webview.start(), daemon=True,

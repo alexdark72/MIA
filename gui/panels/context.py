@@ -1,4 +1,4 @@
-"""Polished, compact runtime context dashboard for JARVIS."""
+"""Polished, compact runtime context dashboard for MIA."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping

@@ -26,7 +26,7 @@ class ContextPanelTests(unittest.TestCase):
                 "Usage source": "Estimate · visible conversation text only",
                 "Context window tokens": 4096,
             },
-            "WORKSPACE": {"Active project": "JARVIS", "Current attachment": "README.md"},
+            "WORKSPACE": {"Active project": "MIA", "Current attachment": "README.md"},
             "CONNECTED APPS": {
                 "Connection summary": "1 connected / 2 enabled",
                 "Connections": ["GitHub: Connected", "Calendar: Authorization expired"],
@@ -41,7 +41,7 @@ class ContextPanelTests(unittest.TestCase):
             for expected in (
                 "Ollama", "llama3.2", "Offline", "≈400", "Prompt · ≈300 tokens",
                 "Response · ≈100 tokens", "Context window · ≈400 / 4,096 (10%)",
-                "JARVIS", "README.md", "1 connected / 2 enabled",
+                "MIA", "README.md", "1 connected / 2 enabled",
                 "open_file completed", "provider timeout",
             ):
                 self.assertTrue(any(expected in label for label in labels), expected)

@@ -75,14 +75,14 @@ Each configured live test performs a read-only request, verifies a successful MC
 
 ## 4. Real OAuth browser flow — manual verification
 
-The live token tests above verify provider APIs, but cannot replace a real interactive OAuth consent and loopback callback. Verify the browser flow in the JARVIS UI:
+The live token tests above verify provider APIs, but cannot replace a real interactive OAuth consent and loopback callback. Verify the browser flow in the MIA UI:
 
 ### GitHub
 1. Open Settings → Connected Apps → GitHub → Connect.
-2. Complete GitHub consent in the browser and return to JARVIS.
+2. Complete GitHub consent in the browser and return to MIA.
 3. Confirm the card and native-app list show Connected.
 4. Call the profile and repository read tools.
-5. Restart JARVIS and confirm the persisted connection is restored.
+5. Restart MIA and confirm the persisted connection is restored.
 6. Click Disconnect. Confirm the card changes to Not connected and the access token is no longer retained.
 7. Click Connect again and complete consent. Confirm a new token works.
 
@@ -91,7 +91,7 @@ The live token tests above verify provider APIs, but cannot replace a real inter
 2. Complete Google consent and verify the card reports Connected.
 3. Read primary-calendar events.
 4. In a dedicated test calendar, create a clearly named test event and approve the confirmation prompt. Verify the event appears, then remove the test event manually.
-5. Restart JARVIS and verify the connection.
+5. Restart MIA and verify the connection.
 6. Click the Google Calendar card's Disconnect button, then click Reconnect and verify a new access token works.
 
 Do not use production calendars for write tests.
@@ -101,7 +101,7 @@ Do not use production calendars for write tests.
 1. Connect with the phone number, API ID and API hash for the test account.
 2. Complete the Telegram verification code flow.
 3. For an account with two-step verification enabled, confirm the password prompt appears and the login completes only after the correct password.
-4. Restart JARVIS and verify the persisted MTProto session reconnects without requesting another code.
+4. Restart MIA and verify the persisted MTProto session reconnects without requesting another code.
 5. Open Permissions / chats. Select one non-sensitive test chat and save it to the allowlist.
 6. Enable recent-message read permission and verify reading is limited to the selected chat.
 7. Attempt the same read against a chat not in the allowlist; it must be denied.

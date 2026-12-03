@@ -2,13 +2,13 @@
 Plugin — Google Calendar control.
 
 "What's on my calendar today?", "what's my next meeting?", "add a dentist
-appointment tomorrow at 3", "am I free Friday afternoon?". JARVIS reads your
+appointment tomorrow at 3", "am I free Friday afternoon?". MIA reads your
 agenda and creates events by voice.
 
 FOR EVERYONE, not one calendar: no account details live in this file. Each user
 connects THEIR OWN Google account in the ⚙ plugin-settings tab (OAuth Client
 ID/Secret + AUTHORIZE — the browser consent screen is where they choose which
-account/calendar). Cross-OS and every-language: JARVIS re-speaks the English
+account/calendar). Cross-OS and every-language: MIA re-speaks the English
 return lines in the user's language, and the assistant converts the user's
 spoken date/time into an ISO timestamp before calling this — so there is NO
 hard-coded, language-specific date parsing here.

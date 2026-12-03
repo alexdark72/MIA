@@ -424,7 +424,7 @@ class ConnectedAppsPanel(QWidget):
             QMessageBox.warning(self,"Telegram chats",self._friendly_error(str(exc)));return
         dialog=QDialog(self);dialog.setWindowTitle("Telegram Personal permissions");dialog.resize(540,620)
         layout=QVBoxLayout(dialog)
-        note=QLabel("Select chats JARVIS may access. AI content access is disabled. Write actions require confirmation.")
+        note=QLabel("Select chats MIA may access. AI content access is disabled. Write actions require confirmation.")
         note.setWordWrap(True);layout.addWidget(note)
         permissions_group=QGroupBox("Permissions");permissions_layout=QVBoxLayout(permissions_group)
         permission_labels={
@@ -490,7 +490,7 @@ class ConnectedAppsPanel(QWidget):
         return path if path and path.is_file() else None
 
     def refresh_state(self):
-        """Refresh Connected Apps styles when JARVIS theme/accent tokens change."""
+        """Refresh Connected Apps styles when MIA theme/accent tokens change."""
         self._apply_theme_styles()
         self._polish_surfaces()
 
@@ -583,7 +583,7 @@ class ConnectedAppsPanel(QWidget):
             import mcp  # noqa: F401
         except ImportError:
             self.runtime_status.setText("MCP SDK is not installed in this environment.")
-            self.runtime_help.setText("Developer setup: run  uv sync --extra connected-apps  from the project root. This keeps MCP optional and out of JARVIS core.")
+            self.runtime_help.setText("Developer setup: run  uv sync --extra connected-apps  from the project root. This keeps MCP optional and out of MIA core.")
         else:
             self.runtime_status.setText("MCP SDK is available. STDIO and HTTP transports are ready.")
             self.runtime_help.setText("Connected Apps runtime is available.")
@@ -1153,7 +1153,7 @@ class ConnectedAppsPanel(QWidget):
         template=templates[labels.index(label)]
         # Use guided input for templates that require filesystem paths. Asking users
         # to type a Windows path inside JSON causes invalid escape sequences
-        # (for example, \\J in E:\\JARVIS).
+        # (for example, \\J in E:\\MIA).
         if template.id == "filesystem":
             allowed_path = QFileDialog.getExistingDirectory(
                 self,

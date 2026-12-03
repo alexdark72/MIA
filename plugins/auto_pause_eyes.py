@@ -1,5 +1,5 @@
 """
-JARVIS plugin — Auto-Pause When Walking Away (auto_pause_eyes.py).
+MIA plugin — Auto-Pause When Walking Away (auto_pause_eyes.py).
 
 Uses your webcam to detect when you get up and walk away from your desk.
 Automatically pauses YouTube, Spotify, movies, or media players, and resumes

@@ -2,7 +2,7 @@
 cloud_agent.py — this computer's half of the cloud body.
 
 WHAT IT DOES
-    Pairs this JARVIS with the one running on your own server (core/cloud.py),
+    Pairs this MIA with the one running on your own server (core/cloud.py),
     and keeps the two acting as ONE assistant:
 
       * settings flow to the server — the name, the Gemini key, the Telegram
@@ -25,7 +25,7 @@ WHAT IT COSTS WHEN YOU DO NOT USE IT
 ALWAYS CONNECTED ONCE PAIRED
     There is no "connect on launch" switch. Pasting a pairing code is the
     decision to use the cloud, and a switch that could be left off produced
-    exactly the state nobody wants: JARVIS open, not linked, and the phone
+    exactly the state nobody wants: MIA open, not linked, and the phone
     getting answers from neither body. Unpair by clearing the code, or turn
     the plugin off in 🧩 PLUGINS.
 
@@ -80,7 +80,7 @@ _AUTOSTART_WAIT = 300
 _MISSING = ("core/cloud.py is missing from this install — it ships with the app. "
             "Update the app; there is nothing to pip install.")
 
-# One JARVIS per computer may hold the cloud link. Two copies running at once —
+# One MIA per computer may hold the cloud link. Two copies running at once —
 # a double-clicked shortcut, auto-start plus a manual launch — would both claim
 # Telegram, and whichever one has no live conversation swallows the phone's
 # messages without a word. A loopback port is the lock: the OS frees it the

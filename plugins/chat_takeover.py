@@ -1,7 +1,7 @@
 """
-JARVIS plugin — Chat Takeover (Live-session screen vision + auto-reply).
+MIA plugin — Chat Takeover (Live-session screen vision + auto-reply).
 
-"JARVIS, take over this conversation" — JARVIS watches the chat that is
+"MIA, take over this conversation" — MIA watches the chat that is
 open on the screen and, whenever the other person sends a new message,
 reads it straight from a screenshot (no clicking, no selecting, no
 copying), writes a reply in the user's own texting style and sends it
@@ -509,7 +509,7 @@ def _takeover_loop(
         for them, mine in _state["exchanges"][-_PANEL_EXCHANGES:]:
             if them:
                 lines.append(f"→ Them: {them}")
-            lines.append(f"← JARVIS: {mine}")
+            lines.append(f"← MIA: {mine}")
             lines.append("")
         try:
             player.show_content("💬 CHAT TAKEOVER", "\n".join(lines).strip())
@@ -524,7 +524,7 @@ def _takeover_loop(
     try:
         # the focus guard learns its window at the FIRST paste (that's when
         # the user is certainly on the chat) — never at start, where they may
-        # still be talking to JARVIS with the chat not even open yet
+        # still be talking to MIA with the chat not even open yet
         focus_id = None
 
         system = _LIVE_SYSTEM
@@ -541,7 +541,7 @@ def _takeover_loop(
             _state["engine"] = "live"
 
         _log(
-            f"JARVIS: Chat takeover armed ({_state['engine']} engine) — "
+            f"MIA: Chat takeover armed ({_state['engine']} engine) — "
             f"pasting into the focused input box (no clicking); the focus "
             f"guard locks onto the chat window at the first reply. Watching "
             f"the screen every {_POLL_SECONDS}s."
@@ -573,7 +573,7 @@ def _takeover_loop(
                 if not verdict or upper.startswith("STANDBY"):
                     if not seen_chat and verdict:
                         _log(
-                            "JARVIS: Chat in sight — monitoring the "
+                            "MIA: Chat in sight — monitoring the "
                             "conversation now."
                         )
                     seen_chat = True
@@ -585,7 +585,7 @@ def _takeover_loop(
                         # wait patiently, never give up before seeing a chat
                         if misses == 0:
                             _log(
-                                "JARVIS: No chat visible yet — waiting for "
+                                "MIA: No chat visible yet — waiting for "
                                 "you to open the conversation."
                             )
                         misses = 1
@@ -594,7 +594,7 @@ def _takeover_loop(
                         if misses >= _MAX_MISSES:
                             ended = "the chat window disappeared from the " "screen"
                             _log(
-                                "JARVIS: Chat takeover ended — I can no "
+                                "MIA: Chat takeover ended — I can no "
                                 "longer see the conversation on screen."
                             )
                             break
@@ -603,7 +603,7 @@ def _takeover_loop(
                     # a real chat reply is never this long — model chatter,
                     # never paste it
                     _log(
-                        "JARVIS: Skipped an over-long engine output "
+                        "MIA: Skipped an over-long engine output "
                         f"({len(verdict)} chars)."
                     )
 
@@ -627,12 +627,12 @@ def _takeover_loop(
                             focus_id = cur_win
                             if focus_id is not None:
                                 _log(
-                                    "JARVIS: Focus guard locked onto the "
+                                    "MIA: Focus guard locked onto the "
                                     "chat window."
                                 )
                         elif cur_win not in (None, focus_id):
                             _log(
-                                "JARVIS: Reply held — focus is not on the "
+                                "MIA: Reply held — focus is not on the "
                                 "chat window. Click the message box to let "
                                 "me continue."
                             )
@@ -647,7 +647,7 @@ def _takeover_loop(
                         del recent_replies[:-3]  # remember the last 3 bursts
                         prev_raw = None  # our messages change the screen
                         _log(
-                            f"JARVIS: Auto-replied ({len(sent)} message"
+                            f"MIA: Auto-replied ({len(sent)} message"
                             f"{'s' if len(sent) > 1 else ''}) — "
                             f"“{' | '.join(sent)[:120]}”"
                         )
@@ -655,11 +655,11 @@ def _takeover_loop(
 
             except pyautogui.FailSafeException:
                 ended = "failsafe (mouse in screen corner)"
-                _log("JARVIS: Chat takeover aborted by failsafe corner.")
+                _log("MIA: Chat takeover aborted by failsafe corner.")
                 break
             except Exception as e:
                 errors += 1
-                _log(f"JARVIS: Chat takeover hiccup ({errors}/{_MAX_ERRORS}): {e}")
+                _log(f"MIA: Chat takeover hiccup ({errors}/{_MAX_ERRORS}): {e}")
                 if errors >= _MAX_ERRORS:
                     if _state["engine"] == "live":
                         # Live keeps failing — degrade to REST, keep going
@@ -671,7 +671,7 @@ def _takeover_loop(
                         _state["engine"] = "rest"
                         errors = 0
                         _log(
-                            "JARVIS: Live engine unavailable — switched to "
+                            "MIA: Live engine unavailable — switched to "
                             "the REST fallback engine."
                         )
                     else:
@@ -692,7 +692,7 @@ def _takeover_loop(
                 pass
         _state["ended"] = ended
         _log(
-            f"JARVIS: Chat takeover over ({ended}) — "
+            f"MIA: Chat takeover over ({ended}) — "
             f"{len(_state['exchanges'])} replies sent this run."
         )
 
@@ -734,7 +734,7 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
         with _state_lock:
             if _running():
                 # the main model sometimes issues a duplicate start call for
-                # the same spoken request — keep JARVIS from announcing twice
+                # the same spoken request — keep MIA from announcing twice
                 if time.time() - _state.get("started_at", 0) < _START_DEBOUNCE:
                     return (
                         "(Duplicate start call ignored — the takeover is "

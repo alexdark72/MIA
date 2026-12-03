@@ -46,7 +46,7 @@ class AutomationSettingsPage(QWidget):
         self.greet.setObjectName("presence_greet")
         self.greet.setChecked(cfg["greet"])
         presence.add_row(SettingRow("Detection", "Enable or disable automatic away/back detection.", self.enabled))
-        presence.add_row(SettingRow("Away threshold", "Minutes without input before JARVIS considers you away.", self.away_minutes))
+        presence.add_row(SettingRow("Away threshold", "Minutes without input before MIA considers you away.", self.away_minutes))
         presence.add_row(SettingRow("Return greeting", "Speak a brief greeting or queued notification digest when you return.", self.greet))
         layout.addWidget(presence)
 
@@ -58,7 +58,7 @@ class AutomationSettingsPage(QWidget):
         # Optional standalone double-clap companion.
         clap = SettingsSection(
             "Double-clap activation",
-            "Optional companion app that listens locally for a clap pattern and starts JARVIS. "
+            "Optional companion app that listens locally for a clap pattern and starts MIA. "
             "Audio is analysed on this device; it is not recorded or uploaded.",
         )
         self.clap_enabled = QCheckBox("Enable double-clap launcher")
@@ -155,7 +155,7 @@ class AutomationSettingsPage(QWidget):
         self.clap_enabled.blockSignals(False)
         if executable is None:
             self.clap_enabled.setEnabled(False)
-            self.clap_status.setText("Not installed. Download the optional launcher from the latest JARVIS release.")
+            self.clap_status.setText("Not installed. Download the optional launcher from the latest MIA release.")
             self.clap_download.setVisible(True)
         else:
             self.clap_enabled.setEnabled(True)

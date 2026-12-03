@@ -1,4 +1,4 @@
-"""Typed sensor registry for optional JARVIS data sources.
+"""Typed sensor registry for optional MIA data sources.
 
 The registry is deliberately dependency-free and does not start hardware itself.
 Sensor providers own their resource lifecycle; the registry coordinates state,

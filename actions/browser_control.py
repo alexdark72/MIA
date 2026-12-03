@@ -719,7 +719,7 @@ class _BrowserSession:
                 )
             except Exception as e:
                 print(
-                    f"[Browser] Firefox real profile failed ({e}), using JARVIS profile"
+                    f"[Browser] Firefox real profile failed ({e}), using MIA profile"
                 )
                 jarvis = str(PATHS.cache_dir / "browser_profiles" / "firefox_jarvis")
                 Path(jarvis).mkdir(parents=True, exist_ok=True)
@@ -811,11 +811,11 @@ class _BrowserSession:
 
         # The real profile could not be opened (browser already open / locked
         # profile / newer Chrome versions block the real profile under
-        # automation). Fall back to a persistent JARVIS automation profile —
+        # automation). Fall back to a persistent MIA automation profile —
         # accounts logged in here once stay logged in on later sessions too.
         jarvis_profile = str(PATHS.cache_dir / "browser_profiles" / self.browser_name)
         Path(jarvis_profile).mkdir(parents=True, exist_ok=True)
-        print(f"[Browser] Retrying with JARVIS profile: {jarvis_profile}")
+        print(f"[Browser] Retrying with MIA profile: {jarvis_profile}")
 
         try:
             self._context = await engine_obj.launch_persistent_context(
@@ -824,7 +824,7 @@ class _BrowserSession:
             self._page = await self._adopt_page()
             self.profile_kind = "separate"
             print(
-                f"[Browser] ✅ Launched [{label}] with JARVIS profile "
+                f"[Browser] ✅ Launched [{label}] with MIA profile "
                 f"(sign-ins persist across sessions)"
             )
         except Exception as e2:

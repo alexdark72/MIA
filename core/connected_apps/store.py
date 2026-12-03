@@ -26,7 +26,7 @@ class ConnectedAppsStore:
             if not isinstance(data, dict):
                 raise ValueError("Connected Apps store must be an object")
             # Forward-compatible fail-closed behavior: don't overwrite a newer
-            # schema written by a newer JARVIS version.
+            # schema written by a newer MIA version.
             version = data.get("schema_version", 0)
             if not isinstance(version, int) or version > _SCHEMA_VERSION:
                 raise RuntimeError("Connected Apps data was created by a newer version")

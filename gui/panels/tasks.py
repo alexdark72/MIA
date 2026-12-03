@@ -327,7 +327,7 @@ class TaskPanel(QWidget):
         title.setClearButtonEnabled(True)
 
         description = QTextEdit()
-        description.setPlaceholderText("Describe what JARVIS should accomplish…")
+        description.setPlaceholderText("Describe what MIA should accomplish…")
         description.setMinimumHeight(130)
 
         agent = QComboBox()

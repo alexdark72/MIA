@@ -1,4 +1,4 @@
-"""Compatibility facade for the native JARVIS desktop UI.
+"""Compatibility facade for the native MIA desktop UI.
 
 Existing imports such as ``from ui import JarvisUI`` continue to resolve while
 the implementation is organized into the ``gui`` package.

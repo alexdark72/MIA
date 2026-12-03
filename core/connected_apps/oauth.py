@@ -145,7 +145,7 @@ class OAuthCallbackServer:
                         else:
                             owner.state.code = query["code"][0]
                             self.send_response(200)
-                            body = b"JARVIS authorization received. You can close this window."
+                            body = b"MIA authorization received. You can close this window."
                         if owner.state.code or owner.state.error:
                             owner.state.event.set()
                 self.send_header("Content-Type", "text/plain; charset=utf-8")

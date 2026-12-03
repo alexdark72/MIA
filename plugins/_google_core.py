@@ -1,5 +1,5 @@
 """
-plugins/_google_core.py — shared Google OAuth + API layer for the JARVIS
+plugins/_google_core.py — shared Google OAuth + API layer for the MIA
 Google plugin suite (gmail_control, calendar_control, …).
 
 The leading underscore matters: core/plugin_loader.py SKIPS files starting with
@@ -17,7 +17,7 @@ Design goals — this ships to a WHOLE COMMUNITY, so:
   • Cross-OS: the OAuth consent uses a loopback local-server flow, which works
     the same on Windows, macOS and Linux (it just opens the user's browser).
   • Language-neutral: this file returns English status/errors; the plugins hand
-    English directives to JARVIS, which re-speaks them in the user's language.
+    English directives to MIA, which re-speaks them in the user's language.
   • Every way the setup goes wrong gets its own plain answer naming the one
     missing step, and the Cloud Console page for it is opened when the user is
     there to see it. Google's own error pages never reach the app (a blocked

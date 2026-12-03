@@ -14,7 +14,7 @@ WHY IT NEEDS NO API, NO DAEMON, NO AUTH
 
 WHAT IT DOES
     search     find notes by content and title, with the matching line quoted
-    read       read one note back (panel gets the note, JARVIS gets the gist)
+    read       read one note back (panel gets the note, MIA gets the gist)
     list       recently modified notes, optionally inside one folder
     create     make a new note — refuses to overwrite an existing one
     append     add to the end of a note, creating it if it isn't there

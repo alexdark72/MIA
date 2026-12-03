@@ -1,5 +1,5 @@
 """
-Plugin: Trading / market intelligence for Jarvis.
+Plugin: Trading / market intelligence for Mia.
 
 Adds a lightweight market agent that can answer:
 - live quote / price change

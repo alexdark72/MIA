@@ -1,5 +1,5 @@
 # ==============================================================================
-# JARVIS Plugin: Notification Reader
+# MIA Plugin: Notification Reader
 # Brand: Gemind
 # Author: upgraderguy777
 # Repository: https://github.com/upgraderguy777/jarvis-plugins
@@ -7,10 +7,10 @@
 # ==============================================================================
 
 """
-JARVIS plugin — Notification Reader (via Windows' own notification center).
+MIA plugin — Notification Reader (via Windows' own notification center).
 
 The user asks "did I get a reply on Discord", "any new Slack messages",
-"check my notifications" — JARVIS reads whatever's currently sitting in
+"check my notifications" — MIA reads whatever's currently sitting in
 Windows' notification center (the flyout from the clock) and reports it,
 optionally filtered to one app. It can also proactively WATCH for a
 specific notification and speak up the moment it appears — "let me know
@@ -244,7 +244,7 @@ def _watch_worker(player, stop: threading.Event) -> None:
                                 _watch_seen_ids.add(it["id"])
                             text = f"{it['app']}: {it['title']}" + (
                                 f" — {it['body']}" if it["body"] else "")
-                            _log(player, f"JARVIS: Watched notification matched -> {text}")
+                            _log(player, f"MIA: Watched notification matched -> {text}")
                             _panel(player, "🔔 MATCH", text)
                             _say(player,
                                  "Tell the user, briefly and naturally, that a "
@@ -333,7 +333,7 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
         return (
             "Notification Reader is missing its Windows Runtime dependency "
             f"({missing}). Install the project dependencies with "
-            "`uv sync` or reinstall JARVIS using its setup/update flow."
+            "`uv sync` or reinstall MIA using its setup/update flow."
         )
     except Exception as e:
         return f"I couldn't read notifications: {e}"

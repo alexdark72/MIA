@@ -273,7 +273,7 @@ class SettingsComponentTests(unittest.TestCase):
         self.assertEqual([entry.id for entry in results], ["microphone"])
         self.assertEqual(results[0].action_id, "audio")
 
-        # The original JARVIS HUD is not exposed as a Mark LIX centrepiece
+        # The original MIA HUD is not exposed as a Mark LIX centrepiece
         # selector; Appearance only controls the original theme and opacity.
         self.assertEqual(search_entries("orbital HUD"), [])
         self.assertNotIn("hud_style", {entry.id for entry in ENTRIES})
@@ -713,7 +713,7 @@ class SettingsComponentTests(unittest.TestCase):
     def test_identity_apply_and_cancel_preserve_explicit_transaction(self):
         saved = []
         page = AssistantIdentityPage(
-            assistant_name="JARVIS",
+            assistant_name="MIA",
             user_name="Akrom",
             voice="Charon",
             voices=("Charon", "Kore"),
@@ -741,7 +741,7 @@ class SettingsComponentTests(unittest.TestCase):
         self.assertEqual(page.user_name_input.text(), "Alex")
 
         failed = AssistantIdentityPage(
-            assistant_name="JARVIS",
+            assistant_name="MIA",
             user_name="",
             voice="Charon",
             voices=("Charon",),
@@ -820,7 +820,7 @@ class SettingsComponentTests(unittest.TestCase):
     def test_onboarding_and_settings_strings_have_ru_and_uz_translations(self):
         keys = (
             "Terms of use and privacy",
-            "Choose what JARVIS may access",
+            "Choose what MIA may access",
             "Connect Google Gemini",
             "I consent to sending voice audio to Google Gemini.",
             "AI providers",
