@@ -168,7 +168,26 @@ def update_memory(memory_update: dict) -> dict:
             memory = _trim_to_limit(memory)
             _write_memory_unlocked(memory)
         print(f"[Memory] 💾 Saved: {list(memory_update.keys())}")
+    if changed:
+        _index_semantic(memory_update)
     return memory
+
+
+def _index_semantic(memory_update: dict) -> None:
+    """Embed the facts that were just saved, in the background. Best effort:
+    a failure here must never affect saving."""
+    try:
+        from memory import semantic
+
+        for cat, items in memory_update.items():
+            if not isinstance(items, dict):
+                continue
+            for key, entry in items.items():
+                val = _entry_value(entry)
+                if val:
+                    semantic.upsert_async(cat, key, val)
+    except Exception:
+        pass
 
 
 def _entry_value(entry) -> str:
@@ -372,6 +391,39 @@ def _score(query_words: list[str], cat: str, key: str, value: str) -> int:
     return score
 
 
+def _lexical_rows(memory: dict, words: list[str]) -> list[tuple[int, str, str, str]]:
+    rows: list[tuple[int, str, str, str]] = []
+    for cat, items in memory.items():
+        if not isinstance(items, dict):
+            continue
+        for key, entry in items.items():
+            val = _entry_value(entry)
+            if val and words:
+                s = _score(words, cat, key, val)
+                if s > 0:
+                    rows.append((s, cat, key, val))
+    rows.sort(key=lambda r: (-r[0], r[2]))
+    return rows
+
+
+def _semantic_hits(memory: dict, query: str, limit: int):
+    """[(cat, key, 'pretty: value')] ranked by meaning, or None if unavailable."""
+    if not (query or "").strip():
+        return None
+    try:
+        from memory import semantic
+
+        if not semantic.enabled():
+            return None
+        semantic.sync(memory)  # index anything not indexed yet (bounded)
+        hits = semantic.search(query, limit=limit)
+        if not hits:
+            return None
+        return [(h["cat"], h["key"], h["text"]) for h in hits]
+    except Exception:
+        return None
+
+
 def search_memory(query: str, limit: int = 8) -> str:
     """Find stored facts matching `query`. Backs the recall_memory tool.
 
@@ -379,6 +431,19 @@ def search_memory(query: str, limit: int = 8) -> str:
     model asks that when the user says "what do you remember about me?"."""
     memory = load_memory()
     words = [w for w in re.split(r"[^\w]+", (query or "").lower()) if len(w) > 1]
+
+    # Meaning-based pass first (LM Studio embeddings). It returns None when
+    # unavailable and everything below then runs exactly as before.
+    semantic_hits = _semantic_hits(memory, query, limit)
+    if semantic_hits:
+        lexical = _lexical_rows(memory, words)
+        seen = {(c, k) for c, k, _t in semantic_hits}
+        merged = list(semantic_hits)
+        for _s, cat, key, val in lexical:
+            if (cat, key) not in seen and len(merged) < max(1, limit):
+                merged.append((cat, key, f"{_pretty(key)}: {val}"))
+        lines = [f"{cat}/{text}" for cat, _key, text in merged[: max(1, limit)]]
+        return f"Stored facts matching '{query}':\n" + "\n".join(lines)
 
     rows: list[tuple[int, str, str, str]] = []
     for cat, items in memory.items():
@@ -456,6 +521,12 @@ def forget(key: str, category: str = "notes") -> str:
             del cat[key]
             memory[category] = cat
             _write_memory_unlocked(memory)
+            try:
+                from memory import semantic
+
+                semantic.delete(category, key)
+            except Exception:
+                pass
             return f"Forgotten: {category}/{key}"
         return f"Not found: {category}/{key}"
 
