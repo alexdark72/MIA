@@ -364,6 +364,31 @@ def save_wake_word_enabled(enabled: bool) -> None:
     _patch_config(wake_word_enabled=bool(enabled))
 
 
+WAKE_ENGINES = ("keyword", "openwakeword")
+
+
+def get_wake_word_engine() -> str:
+    """'keyword' (default): offline Vosk, custom word 'MIA'. 'openwakeword': the
+    pretrained 'Hey Jarvis' model, kept as an alternative."""
+    v = str(load_api_keys().get("wake_word_engine", "keyword")).strip().lower()
+    return v if v in WAKE_ENGINES else "keyword"
+
+
+def save_wake_word_engine(engine: str) -> None:
+    e = str(engine or "").strip().lower()
+    _patch_config(wake_word_engine=e if e in WAKE_ENGINES else "keyword")
+
+
+def get_wake_word_phrase() -> str:
+    """The word that wakes the assistant (keyword engine). Default 'mia'."""
+    v = str(load_api_keys().get("wake_word_phrase", "mia")).strip().lower()
+    return v or "mia"
+
+
+def save_wake_word_phrase(phrase: str) -> None:
+    _patch_config(wake_word_phrase=str(phrase or "mia").strip().lower() or "mia")
+
+
 def get_push_to_talk_enabled() -> bool:
     """Hold-a-key-to-speak. When on, the mic is closed unless the chord is held."""
     return load_api_keys().get("push_to_talk_enabled", False)

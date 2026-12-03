@@ -1,5 +1,5 @@
 """
-Local wake-word detection for JARVIS ("Hey Jarvis").
+Local wake-word detection with the pretrained openwakeword model ("Hey Jarvis"). MIA's own word is handled by core/wake_keyword.py.
 
 Design goals:
   • ZERO cost when the feature is off — openwakeword is imported ONLY inside
@@ -95,7 +95,7 @@ def install_and_download(
             if getattr(sys, "frozen", False):
                 return (
                     False,
-                    "Wake word support is not included in this build. Install an updated JARVIS release.",
+                    "Wake word support is not included in this build. Install an updated MIA release.",
                 )
             logger("Wake word: installing openwakeword (one-time)…")
             _tell("Wake word: installing openwakeword (one-time)…")

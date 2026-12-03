@@ -102,6 +102,8 @@ from memory.config_manager import (
     get_turn_tuning,
     get_voice,
     get_wake_word_enabled,
+    get_wake_word_engine,
+    get_wake_word_phrase,
     get_wake_word_threshold,
     get_typed_language_detection_enabled,
     save_wake_word_enabled,
@@ -125,6 +127,7 @@ from core.wake_word import (
     is_ready as wake_is_ready,
     install_and_download as wake_install,
 )
+from core import wake_keyword
 
 # How long the assistant stays awake with no user speech before it auto-sleeps
 # again (wake-word mode only).
@@ -901,9 +904,12 @@ class JarvisLive:
     def _wake_state(self) -> dict:
         # A loaded, running detector is definitively ready; otherwise fall back
         # to the cheap on-disk model-file check (no Model construction).
-        ready = (
-            bool(self._wake_detector and self._wake_detector.ready) or wake_is_ready()
+        _disk_ready = (
+            wake_keyword.is_ready()
+            if get_wake_word_engine() == "keyword"
+            else wake_is_ready()
         )
+        ready = bool(self._wake_detector and self._wake_detector.ready) or _disk_ready
         return {"enabled": self._wake_enabled, "awake": self._awake, "ready": ready}
 
     def _ensure_clap_detector(self) -> bool:
@@ -928,12 +934,18 @@ class JarvisLive:
     def _ensure_wake_detector(self) -> bool:
         """Load the detector once (model loads on first start). Idempotent."""
         if self._wake_detector is None:
-            self._wake_detector = WakeWordDetector(
+            _kw = dict(
                 on_detect=self._on_wake_detected,
                 threshold=get_wake_word_threshold(),
                 logger=lambda m: print(f"[Wake] {m}"),
                 notify=lambda m: self.ui.write_log(f"SYS: {m}"),
             )
+            if get_wake_word_engine() == "keyword":
+                self._wake_detector = wake_keyword.KeywordWakeDetector(
+                    wake_word=get_wake_word_phrase(), **_kw
+                )
+            else:
+                self._wake_detector = WakeWordDetector(**_kw)
         if not self._wake_detector.ready:
             return self._wake_detector.start()
         return True
@@ -1024,6 +1036,8 @@ class JarvisLive:
         """Download openwakeword + the model (runs in a UI worker thread)."""
         # Triggered by the user pressing the button, so its progress is exactly
         # what they are waiting to see.
+        if get_wake_word_engine() == "keyword":
+            return wake_keyword.install(logger=lambda m: print(f"[Wake] {m}"))
         return wake_install(
             logger=lambda m: print(f"[Wake] {m}"),
             notify=lambda m: self.ui.write_log(f"SYS: {m}"),
