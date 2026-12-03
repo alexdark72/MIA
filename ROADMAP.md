@@ -8,9 +8,11 @@ MIA is a fork of the MIT-licensed JARVIS desktop assistant (original: RustamovAk
 - Wake word "MIA" offline, sempre in ascolto (`core/wake_keyword.py`, Vosk con grammatica ristretta). `openwakeword` resta come alternativa.
 - LLM: Gemini, LM Studio, Ollama, llama.cpp ecc. già disponibili dal pannello provider.
 
-## Fase 2 — da fare
-- Memoria semantica: embeddings da LM Studio (`/v1/embeddings`), archivio vettoriale locale (SQLite), recupero dei ricordi rilevanti ad ogni turno.
-- Voce più naturale: motore locale (Piper/Kokoro) e Edge TTS con scelta in impostazioni, frasi in streaming.
+## Fase 2 — fatta
+- **Memoria semantica** (`memory/semantic.py`): ogni ricordo salvato viene trasformato in embedding da LM Studio e archiviato in SQLite (`memory/semantic.db`). Il richiamo (`recall_memory`) cerca per significato, quindi "assicurazione" trova "polizza auto". Se LM Studio è spento o non ha un modello di embedding, MIA usa la ricerca per parole di prima, senza errori.
+  - Setup: in LM Studio scarica e carica un modello di embedding (per esempio `nomic-embed-text-v1.5`) e avvia il server locale (porta 1234). Il modello viene riconosciuto da solo.
+  - Opzioni nel file di configurazione: `semantic_memory_enabled` (true/false), `embeddings_base_url`, `embeddings_model`.
+- **Voce**: nuovo provider **Edge TTS** (`providers/tts_edge.py`), voci italiane naturali (Elsa, Isabella, Diego), gratuito ma online. **Piper** resta l'opzione locale e privata. Si sceglie dal pannello "AI mode" → voce. Nota: questi motori si usano con i motori a pipeline (per esempio LM Studio). Con Gemini Live la voce è quella di Gemini.
 
 ## Fase 3 — da fare
 - Domotica: Home Assistant (REST/WebSocket) con conferma per le azioni sensibili.
