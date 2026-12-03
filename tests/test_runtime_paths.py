@@ -22,7 +22,7 @@ class RuntimePathTests(unittest.TestCase):
         self.assertEqual(paths.mode, "source")
         self.assertFalse(paths.debug)
         self.assertEqual(
-            paths.user_data_root, root / "local" / "MIA" / "profiles" / "development"
+            paths.user_data_root, root / "local" / "JARVIS" / "profiles" / "development"
         )
 
     def test_source_debug_mode_uses_repository_config_and_memory(self):
@@ -71,7 +71,7 @@ class RuntimePathTests(unittest.TestCase):
                     },
                     system="win32",
                 )
-                self.assertEqual(paths.user_data_root, root / "local" / "MIA")
+                self.assertEqual(paths.user_data_root, root / "local" / "JARVIS")
 
     def test_explicit_data_directory_wins(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -87,7 +87,7 @@ class RuntimePathTests(unittest.TestCase):
     def test_installed_and_portable_profiles_stay_outside_replaceable_app(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
-            install = root / "local" / "MIA" / "current"
+            install = root / "local" / "JARVIS" / "current"
             install.mkdir(parents=True)
             (install.parent / "Update.exe").touch()
             installed = _resolve_paths(
@@ -103,11 +103,11 @@ class RuntimePathTests(unittest.TestCase):
                 system="win32",
             )
         self.assertEqual(installed.mode, "installed")
-        self.assertEqual(installed.user_data_root, root / "local" / "MIA")
+        self.assertEqual(installed.user_data_root, root / "local" / "JARVIS")
         self.assertEqual(portable.mode, "portable")
         self.assertEqual(
             portable.user_data_root,
-            root / "local" / "MIA" / "profiles" / "portable",
+            root / "local" / "JARVIS" / "profiles" / "portable",
         )
 
     def test_debug_mode_imports_legacy_appdata_files_into_checkout(self):
@@ -116,7 +116,7 @@ class RuntimePathTests(unittest.TestCase):
             root = Path(temporary).resolve()
             checkout = root / "checkout"
             appdata = root / "local"
-            legacy = appdata / "MIA" / "profiles" / "development"
+            legacy = appdata / "JARVIS" / "profiles" / "development"
             (legacy / "config").mkdir(parents=True)
             (legacy / "memory").mkdir()
             (legacy / "config" / "api_keys.json").write_text(
