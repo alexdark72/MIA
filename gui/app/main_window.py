@@ -350,6 +350,13 @@ class HudCanvas(QWidget):
         # size-specific version is cached in _mia_cache by _mia_pixmap().
         self._mia_src = None
         self._mia_cache = (None, None)
+        self._mia_crop = None
+        self._mia_marks = {}
+        self._mia_mouth = 0.0
+        self._mia_blink = 0.0
+        self._mia_blink_t = None
+        self._mia_next_blink = time.time() + 2.5
+        self._mia_face_busy = False
         try:
             _mia_file = BASE_DIR / "assets" / "images" / "mia.png"
             if _mia_file.is_file():
@@ -646,6 +653,8 @@ class HudCanvas(QWidget):
             self._scale += (self._tgt_scale - self._scale) * sp
             self._halo += (self._tgt_halo - self._halo) * sp
 
+        self._mia_face_step(dt, amp, v_open)
+
         self._blink_tick += 1
         if self._blink_tick >= 38:
             self._blink = not self._blink
@@ -671,6 +680,7 @@ class HudCanvas(QWidget):
             or pointer_active
             or self._orb_interaction > 0.008
             or self._orb_target_strength > 0.0
+            or self._mia_face_busy
             or self.state in ("THINKING", "PROCESSING")
         )
         if _blinked or (
@@ -1069,79 +1079,200 @@ class HudCanvas(QWidget):
             )
         p.setBrush(Qt.BrushStyle.NoBrush)
 
-    def _mia_pixmap(self, w: int, h: int):
-        """The MIA portrait scaled to w x h with its edges faded into the HUD.
-
-        The source is a rectangle on a near-black background, so it is multiplied
-        by an elliptical alpha mask: no hard frame, it dissolves into the panel.
-        Rebuilt only when the (quantised) size changes — smooth scaling is costly.
-        """
-        key = (w // 4 * 4, h // 4 * 4)
+    # ── MIA neural core ──────────────────────────────────────────────────────
+    def _mia_base(self, size: int):
+        """The bust crop scaled to size x size, cached; and its landmarks."""
+        key = int(size) // 4 * 4
         if self._mia_cache[0] == key and self._mia_cache[1] is not None:
-            return self._mia_cache[1]
-        src = self._mia_src
-        scaled = src.scaled(
-            key[0] or 1,
-            key[1] or 1,
+            return self._mia_cache[1], self._mia_marks
+        from gui.app import mia_face
+
+        if self._mia_crop is None:
+            self._mia_crop, self._mia_marks = mia_face.bust_crop(self._mia_src)
+        scaled = self._mia_crop.scaled(
+            key or 1,
+            key or 1,
             Qt.AspectRatioMode.IgnoreAspectRatio,
             Qt.TransformationMode.SmoothTransformation,
         )
-        out = QPixmap(scaled.size())
-        out.fill(Qt.GlobalColor.transparent)
-        q = QPainter(out)
-        q.drawPixmap(0, 0, scaled)
-        q.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationIn)
-        # Fade every edge to transparent: horizontal pass, then vertical pass.
-        # (A single radial mask leaves the rectangle's sides visible.)
-        for horizontal in (True, False):
-            g = QLinearGradient(
-                0.0, 0.0,
-                float(out.width()) if horizontal else 0.0,
-                0.0 if horizontal else float(out.height()),
-            )
-            g.setColorAt(0.0, QColor(0, 0, 0, 0))
-            g.setColorAt(0.16, QColor(0, 0, 0, 255))
-            g.setColorAt(0.84, QColor(0, 0, 0, 255))
-            g.setColorAt(1.0, QColor(0, 0, 0, 0))
-            q.fillRect(out.rect(), g)
-        q.end()
-        self._mia_cache = (key, out)
-        return out
+        self._mia_cache = (key, scaled)
+        return scaled, self._mia_marks
+
+    def _mia_face_step(self, dt: float, amp: float, v_open) -> None:
+        """Advance the mouth and the blink. Mouth follows the same viseme/level
+        signal as the waveform; a blink is a ~0.2 s eyelid every few seconds."""
+        if self.hud_style != "mia":
+            self._mia_face_busy = False
+            return
+        target = 0.0
+        if not self.muted:
+            if v_open is not None:
+                target = max(0.0, min(1.0, float(v_open)))
+            elif self.speaking:
+                target = min(1.0, amp * 1.5)
+        k = 1.0 - math.exp(-max(0.0, dt) * (24.0 if target > self._mia_mouth else 14.0))
+        self._mia_mouth += (target - self._mia_mouth) * k
+        now = time.time()
+        if self._mia_blink_t is None and now >= self._mia_next_blink:
+            self._mia_blink_t = now
+        if self._mia_blink_t is not None:
+            t = (now - self._mia_blink_t) / 0.20
+            if t >= 1.0:
+                self._mia_blink = 0.0
+                self._mia_blink_t = None
+                # now and then a quick double blink
+                self._mia_next_blink = now + (
+                    0.25 if random.random() < 0.15 else random.uniform(2.6, 6.0)
+                )
+            else:
+                self._mia_blink = 1.0 - abs(2.0 * t - 1.0)
+        self._mia_face_busy = (
+            self._mia_mouth > 0.012 or self._mia_blink > 0.02 or self._mia_blink_t is not None
+        )
 
     def _paint_mia(self, p: QPainter, cx: float, top: float, band_h: float, W: float) -> None:
-        """MIA's portrait as the HUD centrepiece, with a state-coloured halo that
-        breathes at rest and swells with the voice level while speaking."""
-        src = self._mia_src
-        aspect = src.width() / max(1, src.height())
-        amp = 0.0 if self.muted else self._amp_disp
-        breathe = 1.0 + 0.012 * math.sin(self._core_phase * 1.3) + 0.045 * amp
-        h = band_h * breathe
-        w = h * aspect
-        if w > W * 0.92:
-            w = W * 0.92
-            h = w / aspect
-        cy = top + band_h / 2.0
-        main, acc = self._core_colours()
-        halo = acc if (self.speaking and not self.muted) else main
+        """MIA's neural core: rotating rings around a circular portrait whose
+        face moves (mouth with the voice, blink, slight sway)."""
+        from gui.app import mia_face
 
-        # halo behind the portrait
-        gr = max(w, h) * (0.62 + 0.10 * amp)
-        g = QRadialGradient(cx, cy, gr)
-        c0 = QColor(halo)
-        c0.setAlpha(int(55 + 120 * amp))
-        c1 = QColor(halo)
-        c1.setAlpha(0)
-        g.setColorAt(0.0, c0)
-        g.setColorAt(1.0, c1)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(g)
-        p.drawEllipse(QPointF(cx, cy), gr, gr)
+        amp = 0.0 if self.muted else self._amp_disp
+        main, acc = self._core_colours()
+        hot = main  # the rings stay in the theme colour; the voice lifts their glow
+        cy = top + band_h / 2.0
+        R = max(60.0, min(W * 0.47, band_h / 2.0 - 2.0))
+        rot = self._orb_rot
+        ph = self._core_phase
+        alive = 0.55 if self.muted else 1.0
+
+        def col(c: QColor, a: float) -> QColor:
+            q = QColor(c)
+            q.setAlpha(int(max(0, min(255, a * alive))))
+            return q
+
+        p.save()
         p.setBrush(Qt.BrushStyle.NoBrush)
 
-        pm = self._mia_pixmap(int(w), int(h))
-        p.setOpacity(0.55 if self.muted else 1.0)
-        p.drawPixmap(int(cx - pm.width() / 2.0), int(cy - pm.height() / 2.0), pm)
+        # soft glow behind everything
+        g = QRadialGradient(cx, cy, R * 1.05)
+        g.setColorAt(0.0, col(hot, 46 + 90 * amp))
+        g.setColorAt(0.55, col(hot, 20 + 45 * amp))
+        g.setColorAt(1.0, col(hot, 0))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(g)
+        p.drawEllipse(QPointF(cx, cy), R * 1.05, R * 1.05)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+
+        # outer hairline ring with tick marks
+        p.setPen(QPen(col(main, 70), 1.0))
+        p.drawEllipse(QPointF(cx, cy), R, R)
+        n = 120
+        for i in range(n):
+            a = i * 2 * math.pi / n + rot * 0.12
+            long_tick = i % 5 == 0
+            r0 = R * (0.945 if long_tick else 0.965)
+            r1 = R * 0.985
+            p.setPen(QPen(col(main, 150 if long_tick else 80), 1.0))
+            p.drawLine(
+                QPointF(cx + r0 * math.cos(a), cy + r0 * math.sin(a)),
+                QPointF(cx + r1 * math.cos(a), cy + r1 * math.sin(a)),
+            )
+
+        # four heavy arcs
+        arc_pen = QPen(col(main, 235), max(3.0, R * 0.020))
+        arc_pen.setCapStyle(Qt.PenCapStyle.FlatCap)
+        p.setPen(arc_pen)
+        ar = R * 0.86
+        arect = QRectF(cx - ar, cy - ar, 2 * ar, 2 * ar)
+        for k in range(4):
+            start = 22 + 90 * k + math.degrees(rot) * 0.30
+            p.drawArc(arect, int(start * 16), int(48 * 16))
+
+        # compass markers
+        for k in range(4):
+            a = math.radians(-90 + 90 * k) + rot * 0.20
+            tip = R * 0.93
+            base = R * 1.03
+            nx, ny = math.cos(a), math.sin(a)
+            tx, ty = -ny, nx
+            tri = QPainterPath()
+            tri.moveTo(cx + tip * nx, cy + tip * ny)
+            tri.lineTo(cx + base * nx + tx * R * 0.014, cy + base * ny + ty * R * 0.014)
+            tri.lineTo(cx + base * nx - tx * R * 0.014, cy + base * ny - ty * R * 0.014)
+            tri.closeSubpath()
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(col(main, 230))
+            p.drawPath(tri)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+
+        # radial spokes, counter-rotating, brighter with the voice
+        spokes = 96
+        for i in range(spokes):
+            a = i * 2 * math.pi / spokes - rot * 0.45
+            pulse = 0.5 + 0.5 * math.sin(a * 3 + ph * 2.0)
+            r0 = R * 0.625
+            r1 = R * (0.665 + 0.05 * pulse + 0.05 * amp)
+            p.setPen(QPen(col(main, 40 + 90 * pulse + 80 * amp), 1.0))
+            p.drawLine(
+                QPointF(cx + r0 * math.cos(a), cy + r0 * math.sin(a)),
+                QPointF(cx + r1 * math.cos(a), cy + r1 * math.sin(a)),
+            )
+
+        # dashed inner ring
+        dash = QPen(col(main, 150), 1.2)
+        dash.setStyle(Qt.PenStyle.CustomDashLine)
+        dash.setDashPattern([3.0, 5.0])
+        dash.setDashOffset(-rot * 20.0)
+        p.setPen(dash)
+        p.drawEllipse(QPointF(cx, cy), R * 0.575, R * 0.575)
+
+        # portrait rings
+        p.setPen(QPen(col(hot, 45 + 120 * amp), max(5.0, R * 0.045)))
+        p.drawEllipse(QPointF(cx, cy), R * 0.512, R * 0.512)
+        p.setPen(QPen(col(hot, 235), max(1.5, R * 0.008)))
+        p.drawEllipse(QPointF(cx, cy), R * 0.528, R * 0.528)
+        p.setPen(QPen(col(main, 200), max(1.5, R * 0.007)))
+        p.drawEllipse(QPointF(cx, cy), R * 0.486, R * 0.486)
+
+        # ── the face ────────────────────────────────────────────────────────
+        r_p = R * 0.478
+        S = max(16, int(2 * r_p))
+        breathe = 1.0 + 0.008 * math.sin(ph * 1.3) + 0.03 * amp
+        big = int(S * 1.12 * breathe)
+        base, marks = self._mia_base(big)
+        frame = mia_face.animate(base, marks, self._mia_mouth, self._mia_blink)
+        tilt_x = max(-1.0, min(1.0, self._pointer_tilt_x))
+        tilt_y = max(-1.0, min(1.0, self._pointer_tilt_y))
+        sx = math.sin(ph * 0.7) * 0.005 * S + tilt_x * 0.025 * S
+        sy = math.sin(ph * 0.9 + 1.0) * 0.004 * S + tilt_y * 0.02 * S - 0.03 * S
+        clip = QPainterPath()
+        clip.addEllipse(QPointF(cx, cy), r_p, r_p)
+        p.save()
+        p.setClipPath(clip)
+        p.setOpacity(alive)
+        p.drawPixmap(int(cx - big / 2 + sx), int(cy - big / 2 + sy), frame)
         p.setOpacity(1.0)
+        vg = QRadialGradient(cx, cy, r_p)
+        vg.setColorAt(0.0, QColor(0, 0, 0, 0))
+        vg.setColorAt(0.78, QColor(0, 0, 0, 0))
+        vg.setColorAt(1.0, QColor(0, 10, 25, 150))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(vg)
+        p.drawEllipse(QPointF(cx, cy), r_p, r_p)
+        p.restore()
+
+        # name plate inside the ring, under the portrait
+        if R > 150:
+            f = QFont(FONT_MONO, max(7, int(R * 0.034)))
+            f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, max(2.0, R * 0.012))
+            p.setFont(f)
+            p.setPen(col(main, 200))
+            name = (self._assistant_name or "MIA").upper()
+            p.drawText(
+                QRectF(cx - R * 0.5, cy + R * 0.71, R, R * 0.08),
+                Qt.AlignmentFlag.AlignCenter,
+                f"{name} · NEURAL CORE",
+            )
+        p.restore()
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -1158,7 +1289,8 @@ class HudCanvas(QWidget):
         p.fillRect(self.rect(), qcol(C.PANEL))
 
         W, H = self.width(), self.height()
-        self._paint_matrix(p, W, H)
+        if self.hud_style != "mia":  # MIA's core is drawn on a clean field
+            self._paint_matrix(p, W, H)
         cx, cy = W / 2, H / 2
         fw = min(W, H)
 
@@ -8222,7 +8354,20 @@ class MainWindow(QMainWindow):
 
         # Stack: 0 = animated HUD, 1 = live camera, 2 = video
         self._hud_cam_stack = QStackedWidget()
-        self._hud_cam_stack.addWidget(self.hud)
+        # The dashboard wraps the very same HudCanvas, so every `self.hud.*` call
+        # elsewhere keeps working. Turn it off with "mia_dashboard": false.
+        self._mia_dash = None
+        try:
+            from memory.config_manager import get_mia_dashboard_enabled
+
+            if get_mia_dashboard_enabled():
+                from gui.app.mia_dashboard import MiaDashboard
+
+                self._mia_dash = MiaDashboard(self.hud, user=os.environ.get("USERNAME") or os.environ.get("USER") or "")
+        except Exception as exc:
+            print(f"[MIA] dashboard unavailable, using the plain HUD: {type(exc).__name__}: {exc}")
+            self._mia_dash = None
+        self._hud_cam_stack.addWidget(self._mia_dash if self._mia_dash is not None else self.hud)
         self._hud_cam_stack.addWidget(_cam_cont)
         self._hud_cam_stack.addWidget(self._video_cont)
 
@@ -8372,6 +8517,8 @@ class MainWindow(QMainWindow):
         self._update_metrics()
 
         self._log_sig.connect(self._append_activity)
+        if self._mia_dash is not None:
+            self._log_sig.connect(self._mia_dash.push_log)
         self._task_engine_bind_sig.connect(self._bind_task_engine_ui)
         self._task_panel_update_sig.connect(self._update_task_panel_ui)
         self._chat_log_sig.connect(self._append_activity)

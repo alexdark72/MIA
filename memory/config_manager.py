@@ -364,6 +364,20 @@ def save_wake_word_enabled(enabled: bool) -> None:
     _patch_config(wake_word_enabled=bool(enabled))
 
 
+def get_dashboard_city() -> str:
+    """City for the dashboard weather tile ('' until the user sets it)."""
+    return str(load_api_keys().get("dashboard_city", "") or "").strip()
+
+
+def save_dashboard_city(city: str) -> None:
+    _patch_config(dashboard_city=str(city or "").strip())
+
+
+def get_mia_dashboard_enabled() -> bool:
+    """The MIA dashboard around the core (default on). Off = the plain HUD."""
+    return bool(load_api_keys().get("mia_dashboard", True))
+
+
 WAKE_ENGINES = ("keyword", "openwakeword")
 
 

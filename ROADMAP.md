@@ -8,6 +8,13 @@ MIA is a fork of the MIT-licensed JARVIS desktop assistant (original: RustamovAk
 - Wake word "MIA" offline, sempre in ascolto (`core/wake_keyword.py`, Vosk con grammatica ristretta). `openwakeword` resta come alternativa.
 - LLM: Gemini, LM Studio, Ollama, llama.cpp ecc. già disponibili dal pannello provider.
 
+## Grafica "MIA OS" — fatta
+- Il centro della finestra è ora un cruscotto (`gui/app/mia_dashboard.py`): orologio e uptime, titolo MIA OS, motore attivo, CPU, memoria, dischi, rete, meteo, registro attività, processi, apprendimento (livello calcolato da ricordi, skill e indice semantico), voce e volto, attorno al nucleo neurale.
+- La barra in alto della finestra (titolo, pulsanti, orologio), la chat a destra e il pannello di sistema a sinistra sono rimasti com'erano.
+- Il ritratto di MIA è nel nucleo con anelli rotanti. Il volto si muove (`gui/app/mia_face.py`): la bocca segue la voce, ammiccamento ogni pochi secondi, leggera oscillazione. È una deformazione 2D di una sola immagine, volutamente discreta.
+- Le colonne laterali del cruscotto si ritirano quando lo spazio è poco: per vederle tutte nascondi il pannello di sistema o la chat (pulsanti in alto a destra) o usa il tutto schermo (F11).
+- Meteo: doppio clic sul riquadro per impostare la città (dati Open-Meteo). Per tornare all'HUD semplice imposta `"mia_dashboard": false` nel file di configurazione.
+
 ## Fase 2 — fatta
 - **Memoria semantica** (`memory/semantic.py`): ogni ricordo salvato viene trasformato in embedding da LM Studio e archiviato in SQLite (`memory/semantic.db`). Il richiamo (`recall_memory`) cerca per significato, quindi "assicurazione" trova "polizza auto". Se LM Studio è spento o non ha un modello di embedding, MIA usa la ricerca per parole di prima, senza errori.
   - Setup: in LM Studio scarica e carica un modello di embedding (per esempio `nomic-embed-text-v1.5`) e avvia il server locale (porta 1234). Il modello viene riconosciuto da solo.
