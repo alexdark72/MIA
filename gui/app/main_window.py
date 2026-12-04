@@ -8357,6 +8357,7 @@ class MainWindow(QMainWindow):
         # The dashboard wraps the very same HudCanvas, so every `self.hud.*` call
         # elsewhere keeps working. Turn it off with "mia_dashboard": false.
         self._mia_dash = None
+        _dash_note = ""
         try:
             from memory.config_manager import get_mia_dashboard_enabled
 
@@ -8364,9 +8365,15 @@ class MainWindow(QMainWindow):
                 from gui.app.mia_dashboard import MiaDashboard
 
                 self._mia_dash = MiaDashboard(self.hud, user=os.environ.get("USERNAME") or os.environ.get("USER") or "")
+                _dash_note = "SYS: Cruscotto MIA OS attivo."
+            else:
+                _dash_note = 'SYS: Cruscotto MIA OS disattivato ("mia_dashboard": false nella configurazione).'
         except Exception as exc:
             print(f"[MIA] dashboard unavailable, using the plain HUD: {type(exc).__name__}: {exc}")
             self._mia_dash = None
+            _dash_note = f"SYS: Cruscotto MIA OS non disponibile ({type(exc).__name__}: {exc}). Uso l'HUD semplice."
+        # Say which one is running in the log, so it never fails silently.
+        QTimer.singleShot(2500, lambda m=_dash_note: self._log_sig.emit(m) if m else None)
         self._hud_cam_stack.addWidget(self._mia_dash if self._mia_dash is not None else self.hud)
         self._hud_cam_stack.addWidget(_cam_cont)
         self._hud_cam_stack.addWidget(self._video_cont)
