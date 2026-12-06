@@ -49,8 +49,12 @@ class AssistantIdentityPage(QWidget):
         self.voice_combo = QComboBox()
         self.voice_combo.setObjectName("voice")
         self.voice_combo.setAccessibleName("Assistant voice")
+        try:
+            from memory.config_manager import voice_label
+        except Exception:  # pragma: no cover - label only
+            voice_label = lambda n: n  # noqa: E731
         for name in voices:
-            self.voice_combo.addItem(name, name)
+            self.voice_combo.addItem(voice_label(name), name)
         voice_index = self.voice_combo.findData(voice)
         self.voice_combo.setCurrentIndex(max(0, voice_index))
         section.add_row(SettingRow("Assistant voice", "Changing voice rebuilds the live session after Apply.", self.voice_combo))

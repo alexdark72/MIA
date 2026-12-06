@@ -2223,7 +2223,7 @@ class CustomizeOverlay(QWidget):
         # ── Assistant voice — Gemini prebuilt voices ─────────────────────────
         # Names are language-neutral proper nouns, so the row reads the same in
         # every locale. Selecting one and applying rebuilds the Live session.
-        from memory.config_manager import AVAILABLE_VOICES, DEFAULT_VOICE
+        from memory.config_manager import AVAILABLE_VOICES, DEFAULT_VOICE, VOICE_GENDER
 
         lay.addSpacing(4)
         self._voice_label = _lbl(
@@ -2241,7 +2241,8 @@ class CustomizeOverlay(QWidget):
         self._voice_controls.setStyleSheet("background:transparent;")
         self._voice_controls.setLayout(voice_row)
         for _v in AVAILABLE_VOICES:
-            b = QPushButton(_v)
+            b = QPushButton(f"{_v} {VOICE_GENDER.get(_v, '')}".strip())
+            b.setToolTip({"F": "Voce femminile", "M": "Voce maschile"}.get(VOICE_GENDER.get(_v, ""), _v))
             b.setCheckable(True)
             b.setFixedHeight(28)
             b.setFont(QFont(FONT_MONO, 8, QFont.Weight.Bold))

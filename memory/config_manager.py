@@ -297,14 +297,40 @@ def save_assistant_config(assistant_name: str, user_name: str) -> None:
 # ── Assistant voice ──────────────────────────────────────────────────────────
 # Gemini Live prebuilt voices. Names are proper nouns — identical in every
 # language, so this list is safe to show verbatim in any locale.
-AVAILABLE_VOICES = ["Charon", "Puck", "Kore", "Fenrir", "Aoede"]
-DEFAULT_VOICE = "Charon"
+# Female voices first: MIA is a woman's name and the default should sound like one.
+# Genders are the commonly reported ones — Google's documentation names the voices
+# but does not label them, so this is a convenience for the picker, not a promise.
+AVAILABLE_VOICES = ["Kore", "Aoede", "Charon", "Puck", "Fenrir"]
+DEFAULT_VOICE = "Kore"
+VOICE_GENDER = {"Kore": "F", "Aoede": "F", "Charon": "M", "Puck": "M", "Fenrir": "M"}
+_OLD_DEFAULT_VOICE = "Charon"  # what JARVIS shipped with; never a choice MIA's user made
+
+
+def voice_label(name: str) -> str:
+    """'Kore · femminile' for pickers. The stored/API value stays the bare name."""
+    g = VOICE_GENDER.get(name)
+    return f"{name} · {'femminile' if g == 'F' else 'maschile'}" if g else name
 
 
 def get_voice() -> str:
     """Return the configured Live voice, falling back to the default if unset
-    or if the stored value is not a voice we recognise."""
-    v = load_api_keys().get("voice_name", DEFAULT_VOICE) or DEFAULT_VOICE
+    or if the stored value is not a voice we recognise.
+
+    One-time migration: a saved "Charon" is the old JARVIS default (a deep male
+    voice), not something this person picked for MIA, so it moves to Kore once.
+    After that every choice, Charon included, is respected."""
+    cfg = load_api_keys()
+    v = cfg.get("voice_name", DEFAULT_VOICE) or DEFAULT_VOICE
+    if not cfg.get("voice_default_migrated"):
+        try:
+            _patch_config(
+                voice_default_migrated=True,
+                **({"voice_name": DEFAULT_VOICE} if v == _OLD_DEFAULT_VOICE else {}),
+            )
+        except Exception:
+            pass
+        if v == _OLD_DEFAULT_VOICE:
+            v = DEFAULT_VOICE
     return v if v in AVAILABLE_VOICES else DEFAULT_VOICE
 
 

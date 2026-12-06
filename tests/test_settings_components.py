@@ -710,6 +710,16 @@ class SettingsComponentTests(unittest.TestCase):
         page.language_combo.setCurrentIndex(1)
         self.assertEqual(language["value"], "ru")
 
+    def test_identity_voice_picker_shows_gender_but_keeps_the_api_name(self):
+        from memory.config_manager import AVAILABLE_VOICES
+
+        page = AssistantIdentityPage(
+            assistant_name="MIA", user_name="", voice="Kore", voices=AVAILABLE_VOICES,
+            apply_changes=lambda *v: True,
+        )
+        self.assertEqual(page.voice_combo.currentText(), "Kore \u00b7 femminile")
+        self.assertEqual(page.voice_combo.currentData(), "Kore")
+
     def test_identity_apply_and_cancel_preserve_explicit_transaction(self):
         saved = []
         page = AssistantIdentityPage(

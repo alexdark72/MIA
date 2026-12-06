@@ -491,7 +491,7 @@ PROVIDER = {
             "Voice",
             kind="choice",
             choices=(),
-            hint="A star means it is already downloaded; TEST fetches the rest",
+            hint="A star means it is already downloaded; TEST fetches the rest. For a female Italian voice choose one starting with it_IT-paola",
         ),
         Field(
             "follow_language",

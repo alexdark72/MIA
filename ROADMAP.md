@@ -15,6 +15,11 @@ MIA is a fork of the MIT-licensed JARVIS desktop assistant (original: RustamovAk
 - Le colonne laterali del cruscotto si ritirano quando lo spazio è poco: per vederle tutte nascondi il pannello di sistema o la chat (pulsanti in alto a destra) o usa il tutto schermo (F11).
 - Meteo: doppio clic sul riquadro per impostare la città (dati Open-Meteo). Per tornare all'HUD semplice imposta `"mia_dashboard": false` nel file di configurazione.
 
+## Voce femminile e apprendimento — fatto
+- **Voce**: con Gemini Live la voce predefinita è ora **Kore** (femminile), con **Aoede** subito dopo; nei menu ogni voce indica il genere. Chi aveva ancora la vecchia voce predefinita (Charon, maschile) viene spostato su Kore una sola volta; dopo, ogni scelta viene rispettata. Con i motori locali: Edge TTS parte con Elsa (femminile) e per Piper conviene scegliere una voce `it_IT-paola…`.
+- **Nota**: Google ha un problema aperto per cui Kore ogni tanto suona maschile su `gemini-3.8-live` (nessuna soluzione ufficiale). Se capita, prova Aoede, oppure usa un motore a pipeline con Edge TTS.
+- **Apprendimento**: il livello ora sale con l'uso. Contano le frasi dette o scritte a MIA, le azioni riuscite, le abilità diverse usate almeno una volta e i ricordi salvati (`memory/learning_stats.py`, salvato in `memory/learning.json`).
+
 ## Fase 2 — fatta
 - **Memoria semantica** (`memory/semantic.py`): ogni ricordo salvato viene trasformato in embedding da LM Studio e archiviato in SQLite (`memory/semantic.db`). Il richiamo (`recall_memory`) cerca per significato, quindi "assicurazione" trova "polizza auto". Se LM Studio è spento o non ha un modello di embedding, MIA usa la ricerca per parole di prima, senza errori.
   - Setup: in LM Studio scarica e carica un modello di embedding (per esempio `nomic-embed-text-v1.5`) e avvia il server locale (porta 1234). Il modello viene riconosciuto da solo.
