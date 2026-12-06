@@ -17529,6 +17529,12 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
     def _append_activity(self, text: str, chat_id: str | None = None):
         """Central log sink; chat transcripts retain the ID of their source chat."""
         text = str(text or "")
+        try:  # what MIA learns from use (conversations, actions); never blocks logging
+            from memory import learning_stats
+
+            learning_stats.observe_line(text)
+        except Exception:
+            pass
         if self._development_mode:
             stream = getattr(self, "_console_stdout", None) or sys.__stdout__
             try:

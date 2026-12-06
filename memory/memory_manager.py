@@ -176,6 +176,7 @@ def update_memory(memory_update: dict) -> dict:
 def _index_semantic(memory_update: dict) -> None:
     """Embed the facts that were just saved, in the background. Best effort:
     a failure here must never affect saving."""
+    saved = 0
     try:
         from memory import semantic
 
@@ -185,7 +186,14 @@ def _index_semantic(memory_update: dict) -> None:
             for key, entry in items.items():
                 val = _entry_value(entry)
                 if val:
+                    saved += 1
                     semantic.upsert_async(cat, key, val)
+    except Exception:
+        pass
+    try:
+        from memory import learning_stats
+
+        learning_stats.bump("memories", saved)
     except Exception:
         pass
 

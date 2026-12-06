@@ -90,14 +90,19 @@ def fmt_date_it(t: Optional[time.struct_time] = None) -> str:
     return f"{_DAYS_IT[t.tm_wday]} {t.tm_mday} {_MONTHS_IT[t.tm_mon - 1]} {t.tm_year}"
 
 
-def learning_level(facts: int, skills: int, indexed: int) -> tuple[int, int, float]:
+def learning_level(facts: int, skills: int, indexed: int, dialogs: int = 0,
+                   tools: int = 0, abilities: int = 0) -> tuple[int, int, float]:
     """(level, points, progress to next level 0..1).
 
-    Points: every remembered fact counts 1, every skill MIA created 3, every
-    fact indexed by meaning 0.5. Level n needs 5*(n-1)^2 points, so the first
-    levels come quickly and later ones slowly.
+    Points: every remembered fact 1, every skill MIA created 3, every fact
+    indexed by meaning 0.5, every conversation turn 1, every action that worked
+    0.5, and every DIFFERENT kind of action MIA has managed 2. Level n needs
+    5*(n-1)^2 points, so the first levels come quickly and later ones slowly:
+    a few conversations reach level 2, level 10 takes weeks of use.
     """
-    points = max(0, int(facts)) + 3 * max(0, int(skills)) + max(0, int(indexed)) // 2
+    pos = lambda v: max(0, int(v))  # noqa: E731
+    points = (pos(facts) + 3 * pos(skills) + pos(indexed) // 2
+              + pos(dialogs) + pos(tools) // 2 + 2 * pos(abilities))
     level = 1 + int(math.sqrt(points / 5.0))
     lo = 5 * (level - 1) ** 2
     hi = 5 * level ** 2
@@ -754,12 +759,28 @@ class LearningPanel(Panel):
     def __init__(self, telemetry, parent=None):
         super().__init__(telemetry, parent)
         self.facts = self.skills = self.indexed = 0
-        self._stamp = 0.0
+        self.dialogs = self.tools = self.abilities = 0
+        self._stamp = 0.0  # slow sources: memory file, vector db, skills folder
+        self._fast = 0.0   # in-memory counters: cheap, read often
+
+    def _points(self):
+        return learning_level(self.facts, self.skills, self.indexed,
+                              self.dialogs, self.tools, self.abilities)
 
     def refresh(self) -> None:
-        if time.time() - self._stamp < 20:
+        now = time.time()
+        if now - self._fast >= 2:
+            self._fast = now
+            try:
+                from memory import learning_stats
+
+                snap = learning_stats.snapshot()
+                self.dialogs, self.tools, self.abilities = snap["dialogs"], snap["tools"], snap["abilities"]
+            except Exception:
+                pass
+        if now - self._stamp < 20:
             return
-        self._stamp = time.time()
+        self._stamp = now
         try:
             from memory.memory_manager import load_memory
 
@@ -782,11 +803,12 @@ class LearningPanel(Panel):
             pass
 
     def right_text(self):
-        return f"LV {learning_level(self.facts, self.skills, self.indexed)[0]}"
+        self.refresh()
+        return f"LV {self._points()[0]}"
 
     def paint_body(self, p, b):
         self.refresh()
-        level, points, prog = learning_level(self.facts, self.skills, self.indexed)
+        level, points, prog = self._points()
         # constellation: deterministic points, as many as the points earned (max 26)
         n = min(26, 5 + points // 2)
         area = QRectF(b.left(), b.top(), b.width() * 0.58, b.height())
@@ -822,9 +844,11 @@ class LearningPanel(Panel):
         p.drawText(QRectF(ring.left(), c.y() - d * 0.2, d, d * 0.5), Qt.AlignmentFlag.AlignCenter, str(level))
         p.setFont(_font(6.2))
         p.setPen(qcol(C.TEXT, 170))
-        p.drawText(QRectF(b.left() + b.width() * 0.5, b.bottom() - 26, b.width() * 0.5, 26),
+        p.drawText(QRectF(b.left() + b.width() * 0.34, b.bottom() - 38, b.width() * 0.66, 38),
                    Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom,
-                   f"Ricordi {self.facts} · Skill {self.skills}\nIndice {self.indexed}")
+                   f"Dialoghi {self.dialogs} · Azioni {self.tools}\n"
+                   f"Ricordi {self.facts} · Abilità {self.abilities}\n"
+                   f"Skill {self.skills} · Indice {self.indexed}")
 
 
 class VoicePanel(Panel):
