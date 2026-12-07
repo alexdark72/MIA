@@ -763,6 +763,17 @@ class LearningPanel(Panel):
         self._stamp = 0.0  # slow sources: memory file, vector db, skills folder
         self._fast = 0.0   # in-memory counters: cheap, read often
 
+    @staticmethod
+    def _edges(pts):
+        """Chain plus each point's nearest neighbour: a small connected network."""
+        edges = {(i - 1, i) for i in range(1, len(pts))}
+        for i, a in enumerate(pts):
+            best = sorted((j for j in range(len(pts)) if j != i),
+                          key=lambda j: (pts[j].x() - a.x()) ** 2 + (pts[j].y() - a.y()) ** 2)[:2]
+            for j in best:
+                edges.add((min(i, j), max(i, j)))
+        return sorted(edges)
+
     def _points(self):
         return learning_level(self.facts, self.skills, self.indexed,
                               self.dialogs, self.tools, self.abilities)
@@ -818,13 +829,44 @@ class LearningPanel(Panel):
             c = math.sin(i * 78.233) * 12543.1357
             pts.append(QPointF(area.left() + (a - math.floor(a)) * area.width(),
                                area.top() + (c - math.floor(c)) * area.height()))
-        p.setPen(QPen(qcol(C.PRI, 85), 1.0))
-        for i in range(1, len(pts)):
-            p.drawLine(pts[i - 1], pts[i])
-        tw = 0.5 + 0.5 * math.sin(time.time() * 2)
-        for i, pt in enumerate(pts):
-            p.setBrush(qcol(C.TEXT, 230 if (i + int(time.time())) % 5 else int(120 + 100 * tw)))
+        now = time.time()
+        edges = self._edges(pts)
+        # dendrites: faint resting lines
+        p.setPen(QPen(qcol(C.PRI, 60), 1.0))
+        for a, c2 in edges:
+            p.drawLine(pts[a], pts[c2])
+        # electric impulses travelling along the lines, with a fading trail;
+        # a node flashes when an impulse reaches it
+        flash = {}
+        for k, (a, c2) in enumerate(edges):
+            seed = (math.sin(k * 91.7) * 4375.85) % 1.0
+            speed = 0.55 + 0.5 * ((math.sin(k * 17.3) * 977.1) % 1.0)
+            u = ((now * speed + seed * 3.0) % 2.4)
+            if u >= 1.0:
+                continue
+            for j in range(5):  # trail
+                t0, t1 = max(0.0, u - 0.07 * (j + 1)), max(0.0, u - 0.07 * j)
+                if t1 <= t0:
+                    continue
+                pa = QPointF(pts[a].x() + (pts[c2].x() - pts[a].x()) * t0, pts[a].y() + (pts[c2].y() - pts[a].y()) * t0)
+                pb = QPointF(pts[a].x() + (pts[c2].x() - pts[a].x()) * t1, pts[a].y() + (pts[c2].y() - pts[a].y()) * t1)
+                p.setPen(QPen(qcol(C.TEXT if j < 2 else C.PRI, int(235 - j * 45)), 1.6 if j < 2 else 1.2))
+                p.drawLine(pa, pb)
+            head = QPointF(pts[a].x() + (pts[c2].x() - pts[a].x()) * u, pts[a].y() + (pts[c2].y() - pts[a].y()) * u)
             p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(qcol(C.PRI, 70))
+            p.drawEllipse(head, 3.6, 3.6)
+            p.setBrush(qcol(C.TEXT, 255))
+            p.drawEllipse(head, 1.6, 1.6)
+            if u > 0.88:
+                flash[c2] = max(flash.get(c2, 0.0), (u - 0.88) / 0.12)
+        for i, pt in enumerate(pts):
+            f = flash.get(i, 0.0)
+            p.setPen(Qt.PenStyle.NoPen)
+            if f > 0:
+                p.setBrush(qcol(C.PRI, int(110 * f)))
+                p.drawEllipse(pt, 2.0 + 4.0 * f, 2.0 + 4.0 * f)
+            p.setBrush(qcol(C.TEXT, 235 if f > 0 else 190))
             p.drawEllipse(pt, 1.8, 1.8)
         # level ring
         d = min(b.width() * 0.34, b.height() * 0.62)
@@ -1090,7 +1132,7 @@ class MiaDashboard(QWidget):
     def _animate(self) -> None:
         if not self.isVisible():
             return
-        for w in (self.voice, self.face):
+        for w in (self.voice, self.face, self.learning):
             if w.isVisible():
                 w.update()
 
