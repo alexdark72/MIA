@@ -300,7 +300,7 @@ class SettingsComponentTests(unittest.TestCase):
         center.search.setText("microphone")
         self.app.processEvents()
         self.assertGreaterEqual(center.navigation.count(), 1)
-        self.assertIn("Voice & Audio", center.navigation.item(0).text())
+        self.assertIn("Voce e audio", center.navigation.item(0).text())
         center.refresh_theme()
         center.close()
 

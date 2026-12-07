@@ -70,11 +70,11 @@ def get_ui_opacity() -> int:
 
 
 def get_ui_language() -> str:
-    """Return a supported interface language, defaulting to English."""
+    """Return a supported interface language, defaulting to Italian."""
     from memory.translations import LANGUAGES
 
-    value = load_api_keys().get("ui_language", "en")
-    return value if isinstance(value, str) and value in LANGUAGES else "en"
+    value = load_api_keys().get("ui_language", "it")
+    return value if isinstance(value, str) and value in LANGUAGES else "it"
 
 
 def save_ui_language(language: str) -> None:

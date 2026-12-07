@@ -1,6 +1,7 @@
 """Small, user-facing translations for the primary MIA panels."""
 
 LANGUAGES = {
+    "it": "Italiano",
     "en": "English",
     "ru": "Русский",
     "uz": "O‘zbekcha",
@@ -652,6 +653,11 @@ _TRANSLATIONS = {
         "Close setup": "Sozlashni yopish",
     },
 }
+
+
+from memory.translations_it import IT as _IT
+
+_TRANSLATIONS["it"] = _IT
 
 
 def translate(text: str, language: str = "en", **values) -> str:

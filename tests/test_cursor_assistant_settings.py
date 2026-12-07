@@ -53,8 +53,8 @@ class CursorAssistantSettingsTests(unittest.TestCase):
                 self.assertEqual(config_manager.get_ui_opacity(), expected)
 
     def test_ui_language_validation_and_persistence(self):
-        self.assertEqual(config_manager.get_ui_language(), "en")
-        for language in ("en", "ru", "uz"):
+        self.assertEqual(config_manager.get_ui_language(), "it")
+        for language in ("it", "en", "ru", "uz"):
             config_manager.save_ui_language(language)
             self.assertEqual(config_manager.get_ui_language(), language)
         with self.assertRaises(ValueError):
@@ -154,7 +154,7 @@ class CursorAssistantSettingsTests(unittest.TestCase):
                 config_manager.save_active_project_file(path)
 
     def test_primary_panel_labels_are_available_in_supported_languages(self):
-        self.assertEqual(set(LANGUAGES), {"en", "ru", "uz"})
+        self.assertEqual(set(LANGUAGES), {"it", "en", "ru", "uz"})
         for language in LANGUAGES:
             with self.subTest(language=language):
                 self.assertTrue(translate("CONTROLS", language))

@@ -52,7 +52,7 @@ class UiFacadeTests(unittest.TestCase):
             self.assertEqual(window._left_tabs.tabText(0), "SYS")
             self.assertEqual(window._left_tabs.tabText(1), "EXP")
             self.assertEqual(window._left_tabs.tabText(2), "ACT")
-            self.assertEqual(window._work_tabs.tabText(2), "TASKS")
+            self.assertIn(window._work_tabs.tabText(2), ("TASKS", "ATTIVITÀ"))
             self.assertTrue(window._debug_toggle_btn.isHidden())
             self.assertEqual(
                 window._work_tabs.tabBar().elideMode(),

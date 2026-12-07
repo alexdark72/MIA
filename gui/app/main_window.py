@@ -7948,6 +7948,14 @@ class MainWindow(QMainWindow):
             if not self._language_missing
             else self._detect_ui_language()
         )
+        if self._ui_language == "it":
+            try:
+                from gui.app import i18n_hook
+
+                i18n_hook.install(QApplication.instance())
+                QTimer.singleShot(0, lambda: i18n_hook.retranslate_tree(self))
+            except Exception:
+                pass
         self._assistant_name: str = (_cfg.get("assistant_name") or "MIA").strip()
         _display = self._assistant_name.upper()
 
@@ -8607,7 +8615,7 @@ class MainWindow(QMainWindow):
             return "ru"
         if locale_name.startswith("uz"):
             return "uz"
-        return "en"
+        return "it"
 
     def _tr(self, text: str, **values) -> str:
         return _translate(text, self._ui_language, **values)
@@ -17530,6 +17538,10 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
     def _append_activity(self, text: str, chat_id: str | None = None):
         """Central log sink; chat transcripts retain the ID of their source chat."""
         text = str(text or "")
+        if getattr(self, "_ui_language", "") == "it" and text.startswith("SYS:"):
+            from memory.translations_it_extra import translate_log
+
+            text = translate_log(text)
         try:  # what MIA learns from use (conversations, actions); never blocks logging
             from memory import learning_stats
 

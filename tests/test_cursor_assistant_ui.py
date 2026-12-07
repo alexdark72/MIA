@@ -516,9 +516,9 @@ class CursorAssistantUiTests(unittest.TestCase):
         picker = LanguagePickerOverlay(language="ru")
         try:
             self.assertEqual(setup._language_combo.currentData(), "uz")
-            self.assertEqual(setup._language_combo.count(), 3)
+            self.assertEqual(setup._language_combo.count(), 4)
             self.assertEqual(picker._language_combo.currentData(), "ru")
-            self.assertEqual(picker._language_combo.count(), 3)
+            self.assertEqual(picker._language_combo.count(), 4)
         finally:
             setup.close()
             picker.close()
