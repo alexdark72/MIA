@@ -577,3 +577,16 @@ def translate_log(line: str) -> str:
         return f"SYS: {out}" if out else line
     except Exception:
         return line
+
+EXTRA.update({
+    "◈  REMOTE ACCESS": "◈  ACCESSO REMOTO",
+    "REMOTE ACCESS": "ACCESSO REMOTO",
+    "Scan with phone camera to connect instantly": "Inquadra con la fotocamera del telefono per collegarti subito",
+    "Or enter manually:": "Oppure inserisci a mano:",
+    "NEW KEY": "NUOVA CHIAVE",
+    "DISMISS": "CHIUDI",
+})
+RULES.extend([
+    (re.compile(r"^Key expires in"), "La chiave scade tra"),
+    (re.compile(r"^Key expired"), "Chiave scaduta"),
+])

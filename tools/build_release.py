@@ -88,7 +88,7 @@ def main() -> int:
         "--packTitle", "JARVIS",
         "--channel", args.channel,
         "--runtime", "win-x64",
-        "--icon", str(ROOT / "config" / "jarvis.ico"),
+        "--icon", str(ROOT / "config" / "mia.ico"),
         "--outputDir", str(output),
         "--packAuthors", "JARVIS",
     ])

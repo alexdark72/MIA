@@ -7835,6 +7835,7 @@ class UpdatePanel(QWidget):
 
 class MainWindow(QMainWindow):
     _log_sig = pyqtSignal(str)
+    _ui_call_sig = pyqtSignal(object)  # run a callable on the GUI thread (from workers)
     _chat_log_sig = pyqtSignal(str, str)  # transcript text, originating chat ID
     _project_open_sig = pyqtSignal(str, str)
     _state_sig = pyqtSignal(str)
@@ -8533,6 +8534,7 @@ class MainWindow(QMainWindow):
         self._update_metrics()
 
         self._log_sig.connect(self._append_activity)
+        self._ui_call_sig.connect(lambda fn: fn())
         if self._mia_dash is not None:
             self._log_sig.connect(self._mia_dash.push_log)
         self._task_engine_bind_sig.connect(self._bind_task_engine_ui)
@@ -9700,9 +9702,13 @@ class MainWindow(QMainWindow):
         desktop = self._get_desktop_dir()
 
         # Arc-reactor icon (.ico — also exported as .png for Linux/macOS)
-        ico_path = PATHS.cache_dir / "jarvis.ico"
+        ico_path = PATHS.cache_dir / "mia.ico"
+        try:
+            ico_path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
         if not ico_path.exists():
-            bundled_ico = PATHS.resource_root / "config" / "jarvis.ico"
+            bundled_ico = PATHS.resource_root / "config" / "mia.ico"
             try:
                 if bundled_ico.is_file():
                     shutil.copy2(bundled_ico, ico_path)
@@ -9809,6 +9815,7 @@ class MainWindow(QMainWindow):
                 desk.chmod(desk.stat().st_mode | 0o755)
 
             self._log.append_log("SYS: Desktop shortcut created.")
+            self._log.append_log(f"SYS: Collegamento creato in {desktop}")
         except Exception as e:
             self._log.append_log(f"ERR: Shortcut failed — {e}")
 
@@ -19271,6 +19278,14 @@ class JarvisUI:
 
     def write_log(self, text: str):
         self._win._log_sig.emit(text)
+
+    def request_desktop_shortcut(self) -> None:
+        """Thread-safe: create the desktop shortcut on the GUI thread."""
+        self._win._ui_call_sig.emit(self._win._create_desktop_shortcut)
+
+    def request_remote_qr(self) -> None:
+        """Thread-safe: open the remote-control QR code on the GUI thread."""
+        self._win._ui_call_sig.emit(self._win._open_remote)
 
     def request_assistant_shutdown(self) -> None:
         """Thread-safe: ask the main window to close on the Qt GUI thread."""

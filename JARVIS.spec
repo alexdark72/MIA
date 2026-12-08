@@ -35,7 +35,7 @@ for folder in ("providers", "plugins"):
 datas.extend([
     (str(root / "core" / "promt.txt"), "core"),
     (str(root / "pyproject.toml"), "."),
-    (str(root / "config" / "jarvis.ico"), "config"),
+    (str(root / "config" / "mia.ico"), "config"),
 ])
 
 hiddenimports = []
@@ -75,7 +75,7 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
-    icon=str(root / "config" / "jarvis.ico"),
+    icon=str(root / "config" / "mia.ico"),
     console=False,
     disable_windowed_traceback=False,
 )

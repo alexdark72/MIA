@@ -25,7 +25,7 @@ a = Analysis(
     [str(root / "clap_launcher.pyw")],
     pathex=[str(root)],
     binaries=[],
-    datas=[(str(root / "config" / "jarvis.ico"), "config")],
+    datas=[(str(root / "config" / "mia.ico"), "config")],
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
@@ -51,5 +51,5 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,
-    icon=str(root / "config" / "jarvis.ico"),
+    icon=str(root / "config" / "mia.ico"),
 )
