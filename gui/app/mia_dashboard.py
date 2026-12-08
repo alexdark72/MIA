@@ -809,7 +809,10 @@ class LearningPanel(Panel):
             from core.paths import data
 
             folder = data("skills")
-            self.skills = sum(1 for _ in folder.glob("*.py")) if folder.is_dir() else 0
+            n = sum(1 for _ in folder.glob("*.py")) if folder.is_dir() else 0
+            from core import skill_forge
+
+            self.skills = n + skill_forge.count_active()
         except Exception:
             pass
 

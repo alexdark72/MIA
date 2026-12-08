@@ -32,7 +32,7 @@ MIA is a fork of the MIT-licensed JARVIS desktop assistant (original: RustamovAk
   - Comandi: accendi/spegni, luminosità, colore, tapparelle, termostato, scene, script, serrature, stato di qualsiasi dispositivo, elenco dispositivi. I dispositivi si trovano dal nome detto a voce.
   - Sicurezza: il token è cifrato (DPAPI su Windows, AES altrove); serrature, allarmi e portoni/garage chiedono una conferma a schermo che il modello non può premere (si può disattivare nelle impostazioni).
   - Nota: il vecchio plugin `home_assistant` in realtà controlla luci Tuya, nonostante il nome; è rimasto invariato.
-- **Skill scritte da MIA — da fare**: MIA scrive nuove skill (plugin) in una cartella isolata, le testa e le attiva solo dopo approvazione.
+- **Skill scritte da MIA — fatto** (`core/skill_forge.py`, plugin `skill_builder`): "crea una skill che…" → MIA scrive un plugin, lo controlla (chiamate vietate come subprocess/eval/cancellazioni) e lo prova in un processo separato (tempo limite, cartella temporanea, niente segreti nell'ambiente). Resta **in attesa** in `skills_pending`; diventa attivo solo se premi CONFERMA sull'HUD (pulsante che il modello non può premere), con un riepilogo che dice se usa internet o scrive file. Si carica al prossimo avvio. Le skill create da MIA contano nel quadrante APPRENDIMENTO. Limite: i controlli riducono il rischio ma non sono una sandbox perfetta, quindi leggi il riepilogo prima di confermare.
 - **Apprendimento — da fare**: preferenze e correzioni salvate in memoria; nessun riaddestramento dei pesi del modello.
 
 ## Fase 4 — da fare
