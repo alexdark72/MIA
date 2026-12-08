@@ -590,3 +590,5 @@ RULES.extend([
     (re.compile(r"^Key expires in"), "La chiave scade tra"),
     (re.compile(r"^Key expired"), "Chiave scaduta"),
 ])
+
+EXTRA.update({"Rules taught": "Regole insegnate"})

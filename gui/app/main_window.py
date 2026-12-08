@@ -3470,6 +3470,7 @@ class MemoryOverlay(_HudOverlay):
                 category_labels = {
                     "identity": "Identity",
                     "preferences": "Preferences",
+                    "corrections": "Rules taught",
                     "projects": "Projects",
                     "relationships": "Relationships",
                     "wishes": "Plans",
@@ -17549,6 +17550,14 @@ new QWebChannel(qt.webChannelTransport,channel=>{const bridge=channel.objects.br
             from memory.translations_it_extra import translate_log
 
             text = translate_log(text)
+        if text.lstrip().startswith("You:"):
+            try:  # standing preferences / corrections become rules (memory/feedback.py)
+                from memory import feedback
+
+                threading.Thread(target=feedback.observe_user_line, args=(text, self._log_sig.emit),
+                                 daemon=True, name="learn-rule").start()
+            except Exception:
+                pass
         try:  # what MIA learns from use (conversations, actions); never blocks logging
             from memory import learning_stats
 

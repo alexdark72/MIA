@@ -1031,7 +1031,7 @@ class Brain:
 # inside the workspace, so an injected "summarise config/api_keys.json" cannot
 # leak a key, and its "run code" action is closed.
 
-_CATEGORIES = ("identity", "preferences", "projects", "relationships", "wishes", "notes")
+_CATEGORIES = ("identity", "preferences", "corrections", "projects", "relationships", "wishes", "notes")
 _BORROWED = ("web_search", "file_processor")
 _READS_OUTSIDE = {"web_search", "file_processor"}
 _JOB_TOOLS = {"recall_memory", "web_search", "file_processor", "workspace", "server_status"}

@@ -45,6 +45,7 @@ def _empty_memory() -> dict:
     return {
         "identity": {},
         "preferences": {},
+        "corrections": {},
         "projects": {},
         "relationships": {},
         "wishes": {},
@@ -232,6 +233,21 @@ _IDENTITY_FIELDS = [
 ]
 
 
+TAUGHT_RULES_IN_PROMPT = 10
+
+
+def _taught_rules(memory: dict) -> list[str]:
+    """The most recent corrections / standing preferences, newest first."""
+    rows = []
+    for key, entry in (memory.get("corrections", {}) or {}).items():
+        val = _entry_value(entry)
+        if val:
+            upd = (entry.get("updated", "") if isinstance(entry, dict) else "") or "0000-00-00"
+            rows.append((upd, val))
+    rows.sort(key=lambda t: t[0], reverse=True)
+    return [v for _u, v in rows[:TAUGHT_RULES_IN_PROMPT]]
+
+
 def format_memory_for_prompt(memory: dict | None) -> str:
     """Build the memory block that goes into the system prompt.
 
@@ -341,10 +357,17 @@ def format_memory_for_prompt(memory: dict | None) -> str:
             core_lines.append(f"{label}:")
             core_lines.extend(shown[cat])
 
-    if not core_lines and not indexed:
+    rules = _taught_rules(memory)
+    if not core_lines and not indexed and not rules:
         return ""
 
-    out = [
+    out = []
+    # Rules the person taught: always present, never crowded out by recency.
+    if rules:
+        out.append("[RULES THIS PERSON TAUGHT YOU — always follow them, they beat your defaults]")
+        out.extend(f"  - {r}" for r in rules)
+        out.append("")
+    out += [
         "[WHAT YOU KNOW ABOUT THIS PERSON — use naturally, never recite like a list]",
         *core_lines,
     ]
@@ -514,7 +537,7 @@ def all_entries_for_ui() -> list[dict]:
 
 
 def remember(key: str, value: str, category: str = "notes") -> str:
-    valid = {"identity", "preferences", "projects", "relationships", "wishes", "notes"}
+    valid = {"identity", "preferences", "corrections", "projects", "relationships", "wishes", "notes"}
     if category not in valid:
         category = "notes"
     update_memory({category: {key: {"value": value}}})

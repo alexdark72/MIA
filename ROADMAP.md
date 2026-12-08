@@ -26,14 +26,14 @@ MIA is a fork of the MIT-licensed JARVIS desktop assistant (original: RustamovAk
   - Opzioni nel file di configurazione: `semantic_memory_enabled` (true/false), `embeddings_base_url`, `embeddings_model`.
 - **Voce**: nuovo provider **Edge TTS** (`providers/tts_edge.py`), voci italiane naturali (Elsa, Isabella, Diego), gratuito ma online. **Piper** resta l'opzione locale e privata. Si sceglie dal pannello "AI mode" → voce. Nota: questi motori si usano con i motori a pipeline (per esempio LM Studio). Con Gemini Live la voce è quella di Gemini.
 
-## Fase 3 — in corso
+## Fase 3 — fatta
 - **Domotica — fatta**: plugin `homeassistant_control` (`plugins/homeassistant_control.py`).
   - Impostazioni (pannello plugin → HOME ASSISTANT): indirizzo (es. `http://homeassistant.local:8123`) e token di accesso a lunga durata (Home Assistant → profilo → Sicurezza → Token di accesso a lunga durata). Poi premi CONNECT & TEST.
   - Comandi: accendi/spegni, luminosità, colore, tapparelle, termostato, scene, script, serrature, stato di qualsiasi dispositivo, elenco dispositivi. I dispositivi si trovano dal nome detto a voce.
   - Sicurezza: il token è cifrato (DPAPI su Windows, AES altrove); serrature, allarmi e portoni/garage chiedono una conferma a schermo che il modello non può premere (si può disattivare nelle impostazioni).
   - Nota: il vecchio plugin `home_assistant` in realtà controlla luci Tuya, nonostante il nome; è rimasto invariato.
 - **Skill scritte da MIA — fatto** (`core/skill_forge.py`, plugin `skill_builder`): "crea una skill che…" → MIA scrive un plugin, lo controlla (chiamate vietate come subprocess/eval/cancellazioni) e lo prova in un processo separato (tempo limite, cartella temporanea, niente segreti nell'ambiente). Resta **in attesa** in `skills_pending`; diventa attivo solo se premi CONFERMA sull'HUD (pulsante che il modello non può premere), con un riepilogo che dice se usa internet o scrive file. Si carica al prossimo avvio. Le skill create da MIA contano nel quadrante APPRENDIMENTO. Limite: i controlli riducono il rischio ma non sono una sandbox perfetta, quindi leggi il riepilogo prima di confermare.
-- **Apprendimento — da fare**: preferenze e correzioni salvate in memoria; nessun riaddestramento dei pesi del modello.
+- **Preferenze e correzioni — fatto** (`memory/feedback.py`, plugin `teach_rule`): frasi esplicite come "da ora in poi rispondimi breve", "non chiamarmi signore", "preferisco…", "from now on…" diventano **regole** nella categoria `corrections` della memoria. Le regole stanno in cima a ogni prompt, quindi MIA le segue anche nelle sessioni future. Il riconoscimento automatico è prudente (domande e frasi con "se" non contano); per i casi dubbi il modello usa `teach_rule`. Ogni regola appare nel registro ("Ho imparato: …") e nel pannello Memoria ("Regole insegnate"), dove si può eliminare. Nessun riaddestramento dei pesi.
 
 ## Fase 4 — da fare
 - Riconoscimento facciale: il plugin `face_activation` usa già SFace/YuNet; estenderlo a saluto personalizzato e profili utente.
