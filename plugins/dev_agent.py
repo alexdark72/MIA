@@ -328,42 +328,13 @@ def _user_python():
 
 
 def _install_dependencies(dependencies: list[str], project_dir: Path) -> str:
+    """Install into the project's own environment (core/sandbox.py)."""
     if not dependencies:
         return "No external dependencies."
-    python = _user_python()
-    if not python:
-        return "Python is not installed on this computer (python.org), so this cannot run."
+    from core import sandbox
 
-    to_install = []
-    for dep in dependencies:
-        pkg_name = re.split(r"[>=<!]", dep)[0].strip()
-        result = subprocess.run(
-            [python, "-m", "pip", "show", pkg_name],
-            capture_output=True, text=True, encoding="utf-8", errors="replace"
-        )
-        if result.returncode != 0:
-            to_install.append(dep)
-        else:
-            print(f"[DevAgent] ✓ Already installed: {pkg_name}")
+    return sandbox.install(dependencies, project_dir)
 
-    if not to_install:
-        return f"All dependencies already installed: {', '.join(dependencies)}"
-
-    print(f"[DevAgent] 📦 Installing: {to_install}")
-    try:
-        result = subprocess.run(
-            [python, "-m", "pip", "install"] + to_install,
-            capture_output=True, text=True,
-            encoding="utf-8", errors="replace",
-            timeout=120, cwd=str(project_dir)
-        )
-        if result.returncode == 0:
-            return f"Installed: {', '.join(to_install)}"
-        return f"Install warning (non-fatal): {result.stderr[:200]}"
-    except subprocess.TimeoutExpired:
-        return "Dependency install timed out (non-fatal)."
-    except Exception as e:
-        return f"Install error (non-fatal): {e}"
 
 def _open_vscode(project_dir: Path) -> bool:
     # VS Code is the default, not the assumption. Somebody who works in another
@@ -400,65 +371,27 @@ def _open_vscode(project_dir: Path) -> bool:
     return False
 
 def _run_project(run_command: str, project_dir: Path, timeout: int = 30) -> str:
+    """Run the project in the sandbox: scrubbed environment, time limit, own venv."""
+    from core import sandbox
+
     print(f"[DevAgent] 🚀 Running: {run_command}")
-    try:
-        parts = run_command.split()
-        if parts[0].lower() == "python":
-            python = _user_python()
-            if not python:
-                return "Python is not installed on this computer (python.org), so this cannot run."
-            parts[0] = python
+    parts = run_command.split()
+    if not parts:
+        return "Run error: empty command"
+    return sandbox.format_result(sandbox.run(parts, project_dir, timeout), timeout)
 
-        result = subprocess.run(
-            parts,
-            capture_output=True, text=True,
-            encoding="utf-8", errors="replace",
-            timeout=timeout,
-            cwd=str(project_dir)
-        )
-
-        stdout = result.stdout.strip()
-        stderr = result.stderr.strip()
-
-        combined_parts = []
-        if stdout:
-            combined_parts.append(f"STDOUT:\n{stdout}")
-        if stderr:
-            combined_parts.append(f"STDERR:\n{stderr}")
-
-        return "\n\n".join(combined_parts) if combined_parts else "Ran with no output."
-
-    except subprocess.TimeoutExpired:
-        return f"Timed out after {timeout}s — long-running app (server/GUI) is likely working."
-    except FileNotFoundError as e:
-        return f"Command not found: {e}"
-    except Exception as e:
-        return f"Run error: {e}"
 
 def _try_auto_install(error_output: str, project_dir: Path) -> bool:
-    """If there is a ModuleNotFoundError, tries to auto-install the missing package."""
-    pattern = re.compile(
-        r"No module named ['\"]([a-zA-Z0-9_\-\.]+)['\"]", re.IGNORECASE
-    )
-    match = pattern.search(error_output)
+    """If there is a ModuleNotFoundError, installs the missing package in the project's environment."""
+    from core import sandbox
+
+    match = re.search(r"No module named ['\"]([a-zA-Z0-9_\-\.]+)['\"]", error_output, re.IGNORECASE)
     if not match:
         return False
-
     pkg = match.group(1).replace("_", "-").split(".")[0]
     print(f"[DevAgent] 🔧 Auto-installing missing package: {pkg}")
-    python = _user_python()
-    if not python:
-        return False
-    try:
-        result = subprocess.run(
-            [python, "-m", "pip", "install", pkg],
-            capture_output=True, text=True,
-            encoding="utf-8", errors="replace",
-            timeout=60, cwd=str(project_dir)
-        )
-        return result.returncode == 0
-    except Exception:
-        return False
+    return sandbox.install([pkg], project_dir).startswith("Installed")
+
 
 def _fix_files(
     error_output: str,

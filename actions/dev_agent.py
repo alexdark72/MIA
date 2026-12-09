@@ -272,43 +272,12 @@ def _resolve_project_file(project_dir: Path, relative_path: str) -> Path:
 
 
 def _install_dependencies(dependencies: list[str], project_dir: Path) -> str:
+    """Install into the project's own environment (core/sandbox.py)."""
     if not dependencies:
         return "No external dependencies."
+    from core import sandbox
 
-    to_install = []
-    for dep in dependencies:
-        pkg_name = re.split(r"[>=<!]", dep)[0].strip()
-        result = subprocess.run(
-            [sys.executable, "-m", "pip", "show", pkg_name],
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode != 0:
-            to_install.append(dep)
-        else:
-            print(f"[DevAgent] ✓ Already installed: {pkg_name}")
-
-    if not to_install:
-        return f"All dependencies already installed: {', '.join(dependencies)}"
-
-    print(f"[DevAgent] 📦 Installing: {to_install}")
-    try:
-        result = subprocess.run(
-            [sys.executable, "-m", "pip", "install"] + to_install,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=120,
-            cwd=str(project_dir),
-        )
-        if result.returncode == 0:
-            return f"Installed: {', '.join(to_install)}"
-        return f"Install warning (non-fatal): {result.stderr[:200]}"
-    except subprocess.TimeoutExpired:
-        return "Dependency install timed out (non-fatal)."
-    except Exception as e:
-        return f"Install error (non-fatal): {e}"
+    return sandbox.install(dependencies, project_dir)
 
 
 def _open_vscode(project_dir: Path) -> bool:
@@ -412,65 +381,26 @@ def _project_directory(project_path: str, project_name: str, planned_name: str) 
     raise FileExistsError(f"Could not reserve a fresh project folder for: {base}")
 
 def _run_project(run_command: str, project_dir: Path, timeout: int = 30) -> str:
+    """Run the project in the sandbox: scrubbed environment, time limit, own venv."""
+    from core import sandbox
+
     print(f"[DevAgent] 🚀 Running: {run_command}")
-    try:
-        parts = run_command.split()
-        if parts[0].lower() == "python":
-            parts[0] = sys.executable
-
-        result = subprocess.run(
-            parts,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            cwd=str(project_dir),
-        )
-
-        stdout = result.stdout.strip()
-        stderr = result.stderr.strip()
-
-        combined_parts = []
-        if stdout:
-            combined_parts.append(f"STDOUT:\n{stdout}")
-        if stderr:
-            combined_parts.append(f"STDERR:\n{stderr}")
-
-        return "\n\n".join(combined_parts) if combined_parts else "Ran with no output."
-
-    except subprocess.TimeoutExpired:
-        return f"Timed out after {timeout}s — long-running app (server/GUI) is likely working."
-    except FileNotFoundError as e:
-        return f"Command not found: {e}"
-    except Exception as e:
-        return f"Run error: {e}"
+    parts = run_command.split()
+    if not parts:
+        return "Run error: empty command"
+    return sandbox.format_result(sandbox.run(parts, project_dir, timeout), timeout)
 
 
 def _try_auto_install(error_output: str, project_dir: Path) -> bool:
-    """If there is a ModuleNotFoundError, tries to auto-install the missing package."""
-    pattern = re.compile(
-        r"No module named ['\"]([a-zA-Z0-9_\-\.]+)['\"]", re.IGNORECASE
-    )
-    match = pattern.search(error_output)
+    """If there is a ModuleNotFoundError, installs the missing package in the project's environment."""
+    from core import sandbox
+
+    match = re.search(r"No module named ['\"]([a-zA-Z0-9_\-\.]+)['\"]", error_output, re.IGNORECASE)
     if not match:
         return False
-
     pkg = match.group(1).replace("_", "-").split(".")[0]
     print(f"[DevAgent] 🔧 Auto-installing missing package: {pkg}")
-    try:
-        result = subprocess.run(
-            [sys.executable, "-m", "pip", "install", pkg],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=60,
-            cwd=str(project_dir),
-        )
-        return result.returncode == 0
-    except Exception:
-        return False
+    return sandbox.install([pkg], project_dir).startswith("Installed")
 
 
 def _fix_files(
