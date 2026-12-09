@@ -447,6 +447,16 @@ def get_hud_style() -> str:
     return v if v in HUD_STYLES else "mia"
 
 
+def get_avatar() -> str:
+    """Id of the avatar shown in the centre (see core/avatars.py)."""
+    v = str(load_api_keys().get("avatar", "mia")).strip().lower()
+    return v or "mia"
+
+
+def save_avatar(avatar_id: str) -> None:
+    _save_flag("avatar", str(avatar_id or "mia").strip().lower()[:40] or "mia")
+
+
 def save_hud_style(style: str) -> None:
     s = str(style or "").strip().lower()
     _save_flag("hud_style", s if s in HUD_STYLES else "mia")

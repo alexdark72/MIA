@@ -357,12 +357,11 @@ class HudCanvas(QWidget):
         self._mia_blink_t = None
         self._mia_next_blink = time.time() + 2.5
         self._mia_face_busy = False
+        self._mia_spec = None
         try:
-            _mia_file = BASE_DIR / "assets" / "images" / "mia.png"
-            if _mia_file.is_file():
-                _pm = QPixmap(str(_mia_file))
-                if not _pm.isNull():
-                    self._mia_src = _pm
+            from memory.config_manager import get_avatar
+
+            self._load_avatar(get_avatar())
         except Exception:
             self._mia_src = None
         from memory.config_manager import get_hud_style
@@ -1080,6 +1079,29 @@ class HudCanvas(QWidget):
         p.setBrush(Qt.BrushStyle.NoBrush)
 
     # ── MIA neural core ──────────────────────────────────────────────────────
+    def _load_avatar(self, avatar_id: str) -> None:
+        """Load the chosen avatar picture (core/avatars.py); MIA herself if it is unreadable."""
+        from core import avatars
+
+        item = avatars.resolve(avatar_id)
+        pm = QPixmap(item["path"])
+        if pm.isNull() and item["id"] != avatars.DEFAULT_ID:
+            item = avatars.resolve(avatars.DEFAULT_ID)
+            pm = QPixmap(item["path"])
+        if pm.isNull():
+            self._mia_src = None
+            return
+        self._mia_src = pm
+        self._mia_spec = item.get("spec")
+        self._mia_crop = None
+        self._mia_marks = {}
+        self._mia_cache = (None, None)
+
+    def set_avatar(self, avatar_id: str) -> None:
+        """Change the picture in the centre, live."""
+        self._load_avatar(avatar_id)
+        self.update()
+
     def _mia_base(self, size: int):
         """The bust crop scaled to size x size, cached; and its landmarks."""
         key = int(size) // 4 * 4
@@ -1088,7 +1110,7 @@ class HudCanvas(QWidget):
         from gui.app import mia_face
 
         if self._mia_crop is None:
-            self._mia_crop, self._mia_marks = mia_face.bust_crop(self._mia_src)
+            self._mia_crop, self._mia_marks = mia_face.bust_crop(self._mia_src, self._mia_spec)
         scaled = self._mia_crop.scaled(
             key or 1,
             key or 1,
@@ -12450,11 +12472,26 @@ class MainWindow(QMainWindow):
         panel.on_opacity_preview = self._preview_ui_opacity
         panel.saved.connect(self._apply_appearance_settings)
 
+        from gui.settings.categories.avatar import AvatarPickerPanel
+        from memory.config_manager import get_avatar
+
+        picker = AvatarPickerPanel(get_avatar(), self._apply_avatar)
         return self._embed_settings_panels((
             "Personalization",
             "Set the MIA accent and window opacity. Identity and voice live in their own settings category.",
             panel,
+        ), (
+            "Avatar",
+            "Choose the picture in the centre of MIA, or add an image of your own. The change is applied at once.",
+            picker,
         ))
+
+    def _apply_avatar(self, avatar_id: str) -> None:
+        from memory.config_manager import save_avatar
+
+        save_avatar(avatar_id)
+        self.hud.set_avatar(avatar_id)
+        self._log.append_log("SYS: Avatar cambiato.")
 
     def _build_connected_apps_settings_page(self):
         try:

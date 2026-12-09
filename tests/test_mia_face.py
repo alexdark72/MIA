@@ -79,3 +79,23 @@ class MiaFaceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_spec_portraits_crop_and_never_move_a_missing_mouth():
+    import numpy as np
+    from PyQt6.QtGui import QColor, QImage, QPixmap
+
+    from gui.app import mia_face
+
+    src = QPixmap(200, 300)
+    src.fill(QColor(30, 90, 160))
+    spec = {"crop": [0.5, 0.4, 1.0], "eyes": [[0.4, 0.35], [0.6, 0.35]], "mouth": None, "eye_r": [0.06, 0.03]}
+    crop, marks = mia_face.bust_crop(src, spec)
+    assert crop.width() == crop.height() == 200
+    assert marks["mouth"] is None and len(marks["eyes"]) == 2
+    out = mia_face.animate(crop, marks, 1.0, 0.0)  # mouth wide open, but there is no mouth to move
+    assert out is crop
+    blinked = mia_face.animate(crop, marks, 0.0, 1.0)
+    assert blinked is not crop
+    no_eyes = dict(marks, eyes=None)
+    assert mia_face.animate(crop, no_eyes, 0.0, 1.0) is crop

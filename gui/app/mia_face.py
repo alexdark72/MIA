@@ -40,10 +40,25 @@ CROP_SIDE = 0.92
 CROP_TOP = 0.03
 
 
-def bust_crop(src: QPixmap) -> tuple[QPixmap, dict]:
+def bust_crop(src: QPixmap, spec: dict | None = None) -> tuple[QPixmap, dict]:
     """The square head-and-shoulders crop and the landmarks inside it
-    (fractions of the crop side)."""
+    (fractions of the crop side). `spec` (see core/avatars.py) describes another
+    portrait; without it the shipped MIA portrait's measurements are used."""
     w, h = src.width(), src.height()
+    if spec:
+        short = min(w, h)
+        side = max(16, int(short * float(spec["crop"][2])))
+        x0 = int(min(max(0, spec["crop"][0] * w - side / 2), max(0, w - side)))
+        y0 = int(min(max(0, spec["crop"][1] * h - side / 2), max(0, h - side)))
+        crop = src.copy(x0, y0, side, side)
+
+        def to_crop(pt):
+            return ((pt[0] * w - x0) / side, (pt[1] * h - y0) / side)
+
+        eyes = [to_crop(e) for e in spec["eyes"]] if spec.get("eyes") else None
+        mouth = to_crop(spec["mouth"]) if spec.get("mouth") else None
+        rx, ry = spec.get("eye_r") or (EYE_RX, EYE_RY)
+        return crop, {"eyes": eyes, "mouth": mouth, "eye_r": (rx, ry)}
     side = int(min(w * CROP_SIDE, h))
     x0 = (w - side) // 2
     y0 = min(int(h * CROP_TOP), max(0, h - side))
@@ -61,6 +76,10 @@ def animate(base: QPixmap, marks: dict, mouth: float, blink: float) -> QPixmap:
     `blink`, both 0..1. Returns `base` itself when nothing moves."""
     mouth = max(0.0, min(1.0, mouth))
     blink = max(0.0, min(1.0, blink))
+    if marks.get("mouth") is None:
+        mouth = 0.0  # a portrait whose mouth is covered or unknown does not talk with it
+    if not marks.get("eyes"):
+        blink = 0.0
     if mouth < 0.012 and blink < 0.02:
         return base
 
@@ -70,30 +89,36 @@ def animate(base: QPixmap, marks: dict, mouth: float, blink: float) -> QPixmap:
     q = QPainter(out)
     q.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
 
-    mx, my = marks["mouth"]
+    if marks.get("mouth") is not None:
+        mx, my = marks["mouth"]
+    else:
+        mx, my = 0.5, 0.5
     mx, my = mx * S, my * S
     band_h = 0.10 * S
     top = my - band_h * 0.5
     bottom = top + band_h
     delta = mouth * 0.040 * S
 
-    # above the mouth: untouched
-    q.drawPixmap(QRectF(0, 0, S, top), base, QRectF(0, 0, S, top))
-    # the band: each strip pulled down a little more than the one above it
-    n = 24
-    for i in range(n):
-        s0 = top + band_h * i / n
-        s1 = top + band_h * (i + 1) / n
-        d0 = delta * _smooth(i / n)
-        d1 = delta * _smooth((i + 1) / n)
-        q.drawPixmap(QRectF(0, s0 + d0, S, (s1 - s0) + (d1 - d0)), base, QRectF(0, s0, S, s1 - s0))
-    # below: the jaw and chest, moved down as one piece
-    rest = S - bottom - delta
-    if rest > 0:
-        q.drawPixmap(QRectF(0, bottom + delta, S, rest), base, QRectF(0, bottom, S, rest))
+    if marks.get("mouth") is None:
+        q.drawPixmap(0, 0, base)  # nothing moves except (maybe) the eyelids below
+    else:
+        # above the mouth: untouched
+        q.drawPixmap(QRectF(0, 0, S, top), base, QRectF(0, 0, S, top))
+        # the band: each strip pulled down a little more than the one above it
+        n = 24
+        for i in range(n):
+            s0 = top + band_h * i / n
+            s1 = top + band_h * (i + 1) / n
+            d0 = delta * _smooth(i / n)
+            d1 = delta * _smooth((i + 1) / n)
+            q.drawPixmap(QRectF(0, s0 + d0, S, (s1 - s0) + (d1 - d0)), base, QRectF(0, s0, S, s1 - s0))
+        # below: the jaw and chest, moved down as one piece
+        rest = S - bottom - delta
+        if rest > 0:
+            q.drawPixmap(QRectF(0, bottom + delta, S, rest), base, QRectF(0, bottom, S, rest))
 
     # the opening between the lips
-    if mouth > 0.06:
+    if mouth > 0.06 and marks.get("mouth") is not None:
         ow = 0.052 * S * (0.75 + 0.25 * mouth)
         oh = max(1.0, delta * 0.95)
         cy = my + delta * 0.45
@@ -112,7 +137,8 @@ def animate(base: QPixmap, marks: dict, mouth: float, blink: float) -> QPixmap:
     # eyelids: skin tone sampled from the cheek under each eye, soft edges
     if blink >= 0.02:
         img = base.toImage()
-        rx, ry = EYE_RX * S, EYE_RY * S
+        er = marks.get("eye_r") or (EYE_RX, EYE_RY)
+        rx, ry = er[0] * S, er[1] * S
         lash = QColor(4, 20, 60, int(140 * blink))
         for ex_f, ey_f in marks["eyes"]:
             cx, cy = ex_f * S, ey_f * S

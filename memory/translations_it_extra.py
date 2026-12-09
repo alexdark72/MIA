@@ -592,3 +592,14 @@ RULES.extend([
 ])
 
 EXTRA.update({"Rules taught": "Regole insegnate"})
+
+EXTRA.update({
+    "Avatar": "Avatar",
+    "Choose the picture in the centre of MIA, or add an image of your own. The change is applied at once.":
+        "Scegli l'immagine al centro di MIA oppure aggiungine una tua. La modifica si applica subito.",
+    "Add image…": "Aggiungi immagine…",
+    "Remove selected image": "Rimuovi l'immagine selezionata",
+    "Avatar applied.": "Avatar applicato.",
+    "Image removed.": "Immagine rimossa.",
+    "Choose an image": "Scegli un'immagine",
+})
